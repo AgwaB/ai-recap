@@ -1,5 +1,9 @@
 # ai-recap
 
+<p>
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a>
+</p>
+
 **Your year with AI coding agents, as cards and a receipt.**
 
 A skill for Claude Code, Codex and Pi. It counts the logs already on your computer and opens your year in the browser in about a minute.
@@ -37,7 +41,7 @@ Or just ask: "make my AI recap".
 2. It asks one question: **Analyse your conversations?** Choose *A little*, *Everything* or *No*. A yes adds two cards, what you worked on most and what you said most, and can use a lot of tokens.
 3. Share from the buttons under the card.
 
-It answers in the language you ask in, English by default. The cards come in English and Korean.
+It answers in the language you ask in, English by default. Name another one after the command: `/ai-recap in Spanish`. The cards themselves come in English and Korean.
 
 ## Cards
 
