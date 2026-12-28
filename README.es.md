@@ -1,4 +1,4 @@
-<!-- README translation source: README.md sha256=981c635a33be9b5a7a7594ee16d6ecd8af5064328999556273f13197a2568dd8 -->
+<!-- README translation source: README.md sha256=09cecf04f8a88cf7f5f5acbe8f26ce0f8413e0ace9ead5b67c74f4fd6f9ddf5b -->
 # ai-recap
 
 <p>
@@ -64,22 +64,26 @@ Si tus registros no dan para una tarjeta, esa tarjeta no aparece.
 
 | Botón | Qué hace |
 |---|---|
-| **X, Threads** | Copia la imagen y abre una publicación con el texto ya escrito. Pega la imagen y publica. |
+| **X, Threads** | Copia la imagen y abre una publicación con el texto ya escrito. Pega la imagen y publica. Con todas las tarjetas, X recibe una sola imagen con todas ellas; Threads guarda imágenes numeradas para que las elijas juntas. |
 | **Instagram** | Guarda las imágenes en tamaño de feed o de historia y copia el texto. |
 | **Guardar** | Guarda esta tarjeta o todas. |
-| **Globo** | Copia un enlace con el que cualquiera puede ver tus tarjetas. Sin cuenta y sin subir nada. |
+| **Globo** | Copia un enlace con el que cualquiera puede ver tus tarjetas. Sin cuenta, sin iniciar sesión y sin subir nada. |
 
-La dirección de este repositorio aparece pequeña y tenue al pie del recibo, nunca en el texto de tu publicación. Si publicaste el resumen en tu propia página de GitHub, la publicación enlaza a esa página.
+La dirección de este repositorio aparece pequeña y tenue al pie del recibo, nunca en el texto de tu publicación. Si pediste a tu agente que publicara una página para ti, la publicación enlaza a esa página.
+
+Si el navegador rechaza el portapapeles, las imágenes se guardan y los enlaces aparecen en un cuadro de texto para copiarlos a mano. Los enlaces son cortos, de menos de 500 caracteres, y los enlaces antiguos siguen abriéndose.
 
 En el enlace de un amigo, pulsa **VS** para copiar su código y pégalo en tu propio resumen: saldrá un recibo con el duelo.
 
 ## Qué cuenta
 
-- **Solo los registros de este ordenador:** Claude Code, Codex CLI, Pi, Antigravity y Kiro (una estimación). Los agentes borran los registros antiguos, así que pueden faltar los primeros meses.
-- **Cursor y Grok Bot** no guardan el uso en tu ordenador. Pide a tu agente que los añada y te dirá qué CSV descargar.
+- **Solo los registros de este ordenador:** Pi, Claude Code, Codex, Antigravity, Kiro (una estimación), Gemini CLI, Qwen Code, Kimi, Amp, Droid, GitHub Copilot CLI, Grok Build, OpenClaw, Cline, Roo Code, Codebuff, OpenCode, Kilo, Goose, Hermes Agent y ZCode. Los agentes borran los registros antiguos, así que pueden faltar los primeros meses. Claude Code borra las transcripciones a los 30 días por defecto; los días anteriores salen de su propio resumen diario, con los tokens de caché repartidos por estimación.
+- **Probado con registros reales:** Pi, Claude Code, Codex, Antigravity, Kiro, CSV de Cursor y Grok Build. Los demás se basan en formatos publicados y se probaron con registros inventados. Si un número te parece mal, abre un issue.
+- **Cursor y Grok Bot** no guardan el uso en tu ordenador. Pide a tu agente que añada Cursor y te dirá qué CSV descargar.
 - **Los tokens** incluyen las lecturas de caché, que a menudo superan el 90 % del total.
 - **El código** son tus propios commits de este año, sin archivos lock ni archivos generados.
-- **El precio de API** es una cifra aproximada, no lo que pagaste.
+- **El precio de API** es una estimación, no lo que pagaste. Los precios vienen de [models.dev](https://models.dev) (a 2026-12-28) y algunos de la página de precios de Anthropic; para Pi se usan los costes que el propio Pi registró. Los prompts largos que superan el límite de un modelo reciben el precio más alto. Las escrituras de caché de una hora y de 12 horas no se cobran más caras, así que la cifra puede quedar algo baja. La tarjeta aparece cuando los precios cubren el 60 % de los tokens.
+- **En qué trabajaste y lo que más dijiste** solo leen las conversaciones de Pi, Claude Code y Codex.
 
 ## Privacidad
 
@@ -104,11 +108,13 @@ Tu resumen se queda en `~/ai-recap-<año>/`. Borra esa carpeta si también quier
 
 ## Conviene saber
 
-- Codex pide permiso para ejecutarse fuera de su sandbox. Acéptalo o las tarjetas no podrán abrirse.
-- Probado en macOS, Windows 11 y Debian 12. En Linux, al compartir todas las tarjetas en Threads se guardan como archivos en lugar de copiarse.
-- Si has iniciado sesión en [GitHub CLI](https://cli.github.com), el botón del globo también permite publicar en tu propia página de GitHub Pages.
+- Codex pide permiso para ejecutarse fuera de su sandbox, porque el comando escribe en tu carpeta personal y abre un archivo. No se sirve nada. Acéptalo o las tarjetas no podrán abrirse.
+- Probado en macOS, Windows 11 y Debian 12.
+- Las pruebas se ejecutan con `npm test`, y GitHub Actions las ejecuta en macOS, Windows y Linux.
+- Para tener una página en tu propio GitHub Pages, pídeselo a tu agente. Usa tu inicio de sesión de [GitHub CLI](https://cli.github.com) (`gh auth login`) y te muestra qué se hará público antes de publicar.
+- Para volver a ver el resumen, abre `~/ai-recap-<año>/recap.html`.
 - Sin agente: `node scripts/recap.mjs`
 
 ## Licencia
 
-Código: [MIT](LICENSE). Fuentes (solo una parte de los caracteres): Black Han Sans, Pretendard y Nanum Gothic Coding, con la SIL Open Font License 1.1.
+Código: [MIT](LICENSE). Fuentes (solo una parte de los caracteres): Black Han Sans, Pretendard y Nanum Gothic Coding, con la SIL Open Font License 1.1. Los datos de precios y lo aprendido de otras herramientas están en [THIRD_PARTY.md](THIRD_PARTY.md).

@@ -1,4 +1,4 @@
-<!-- README translation source: README.md sha256=981c635a33be9b5a7a7594ee16d6ecd8af5064328999556273f13197a2568dd8 -->
+<!-- README translation source: README.md sha256=09cecf04f8a88cf7f5f5acbe8f26ce0f8413e0ace9ead5b67c74f4fd6f9ddf5b -->
 # ai-recap
 
 <p>
@@ -64,22 +64,26 @@ pi install git:github.com/AgwaB/ai-recap
 
 | 버튼 | 하는 일 |
 |---|---|
-| **X, 스레드** | 그림을 복사하고, 문구가 채워진 글쓰기 창을 엽니다. 그림을 붙여넣고 게시하면 됩니다. |
+| **X, 스레드** | 그림을 복사하고, 문구가 채워진 글쓰기 창을 엽니다. 그림을 붙여넣고 게시하면 됩니다. 카드를 전부 고르면 X에는 모든 카드가 담긴 그림 한 장이, 스레드에는 번호가 붙은 그림 파일이 저장되어 한꺼번에 고를 수 있습니다. |
 | **인스타그램** | 피드나 스토리 크기로 그림을 저장하고 문구를 복사합니다. |
 | **저장** | 이 카드만, 또는 전부 저장합니다. |
-| **지구본** | 누구나 내 카드를 볼 수 있는 링크를 복사합니다. 계정도 업로드도 필요 없습니다. |
+| **지구본** | 누구나 내 카드를 볼 수 있는 링크를 복사합니다. 계정도 로그인도 업로드도 필요 없습니다. |
 
-이 저장소 주소는 영수증 맨 아래에 작고 흐리게만 적히고, 게시글에는 들어가지 않습니다. 내 GitHub 페이지로 공개했다면 게시글에 그 페이지 링크가 들어갑니다.
+이 저장소 주소는 영수증 맨 아래에 작고 흐리게만 적히고, 게시글에는 들어가지 않습니다. 에이전트에게 부탁해 페이지를 공개했다면 게시글에 그 페이지 링크가 들어갑니다.
+
+브라우저가 클립보드를 막으면 그림은 파일로 저장되고, 링크는 글상자에 나타나니 직접 복사하면 됩니다. 링크는 500자 미만으로 짧고, 예전 링크도 그대로 열립니다.
 
 친구의 링크에서 **VS**를 눌러 코드를 복사한 뒤 내 리캡에 붙여넣으면 대결 영수증이 나옵니다.
 
 ## 무엇을 세나요
 
-- **이 컴퓨터에 있는 기록만:** Claude Code, Codex CLI, Pi, Antigravity, Kiro(추정치)를 셉니다. 에이전트가 오래된 기록을 지우기 때문에 예전 달은 빠질 수 있습니다.
-- **Cursor와 Grok Bot**은 컴퓨터에 사용량을 남기지 않습니다. 에이전트에게 추가해 달라고 하면 어떤 CSV를 받아야 하는지 알려 줍니다.
+- **이 컴퓨터에 있는 기록만:** Pi, Claude Code, Codex, Antigravity, Kiro(추정치), Gemini CLI, Qwen Code, Kimi, Amp, Droid, GitHub Copilot CLI, Grok Build, OpenClaw, Cline, Roo Code, Codebuff, OpenCode, Kilo, Goose, Hermes Agent, ZCode를 셉니다. 에이전트가 오래된 기록을 지우기 때문에 예전 달은 빠질 수 있습니다. Claude Code는 기본으로 30일이 지나면 대화 기록을 지웁니다. 그보다 오래된 날은 Claude Code가 남긴 하루 요약에서 가져오고, 캐시 토큰은 추정으로 나눕니다.
+- **실제 기록으로 시험한 것:** Pi, Claude Code, Codex, Antigravity, Kiro, Cursor CSV, Grok Build. 나머지는 공개된 형식을 보고 만들었고 가짜 기록으로 시험했습니다. 숫자가 이상해 보이면 이슈를 열어 주세요.
+- **Cursor와 Grok Bot**은 컴퓨터에 사용량을 남기지 않습니다. 에이전트에게 Cursor를 추가해 달라고 하면 어떤 CSV를 받아야 하는지 알려 줍니다.
 - **토큰**에는 캐시에서 다시 읽은 양이 포함되며, 전체의 90%를 넘을 때가 많습니다.
 - **코드**는 올해 내가 남긴 커밋 기준입니다. lock 파일과 자동 생성된 파일은 뺍니다.
-- **API 금액**은 어림값이며 실제로 낸 돈이 아닙니다.
+- **API 금액**은 추정치이며 실제로 낸 돈이 아닙니다. 가격은 [models.dev](https://models.dev)(2026-12-28 기준)와 일부는 Anthropic 가격 페이지에서 가져왔고, Pi는 Pi가 직접 기록한 비용을 씁니다. 모델의 한도를 넘는 긴 프롬프트에는 더 높은 가격을 적용합니다. 1시간짜리와 12시간짜리 캐시 쓰기는 더 비싸게 계산하지 않아서 금액이 조금 낮을 수 있습니다. 토큰의 60% 이상에 가격을 매길 수 있을 때만 카드가 나옵니다.
+- **가장 많이 매달린 일과 가장 많이 한 말**은 Pi, Claude Code, Codex 대화만 읽습니다.
 
 ## 개인정보
 
@@ -104,11 +108,13 @@ pi remove git:github.com/AgwaB/ai-recap
 
 ## 알아 두세요
 
-- Codex는 샌드박스 밖에서 실행해도 되는지 묻습니다. 허락하지 않으면 카드가 열리지 않습니다.
-- macOS, Windows 11, Debian 12에서 시험했습니다. 리눅스에서는 스레드에 카드를 전부 올릴 때 복사 대신 파일로 저장됩니다.
-- [GitHub CLI](https://cli.github.com)에 로그인돼 있으면 지구본 버튼에서 내 GitHub Pages로 공개할 수도 있습니다.
+- Codex는 샌드박스 밖에서 실행해도 되는지 묻습니다. 이 명령이 홈 폴더에 쓰고 파일을 열기 때문입니다. 서버는 띄우지 않습니다. 허락하지 않으면 카드가 열리지 않습니다.
+- macOS, Windows 11, Debian 12에서 시험했습니다.
+- 테스트는 `npm test`로 돌리며, GitHub Actions가 macOS, Windows, Linux에서 실행합니다.
+- 내 GitHub Pages에 페이지를 공개하려면 에이전트에게 부탁하세요. [GitHub CLI](https://cli.github.com) 로그인(`gh auth login`)을 쓰며, 공개하기 전에 무엇이 공개되는지 보여 줍니다.
+- 리캡을 다시 보려면 `~/ai-recap-<연도>/recap.html`을 여세요.
 - 에이전트 없이 쓰려면: `node scripts/recap.mjs`
 
 ## 라이선스
 
-코드: [MIT](LICENSE). 글꼴(일부 글자만 포함): Black Han Sans, Pretendard, Nanum Gothic Coding, SIL Open Font License 1.1.
+코드: [MIT](LICENSE). 글꼴(일부 글자만 포함): Black Han Sans, Pretendard, Nanum Gothic Coding, SIL Open Font License 1.1. 가격 데이터와 다른 도구에서 배운 내용은 [THIRD_PARTY.md](THIRD_PARTY.md)를 보세요.

@@ -1,4 +1,4 @@
-<!-- README translation source: README.md sha256=981c635a33be9b5a7a7594ee16d6ecd8af5064328999556273f13197a2568dd8 -->
+<!-- README translation source: README.md sha256=09cecf04f8a88cf7f5f5acbe8f26ce0f8413e0ace9ead5b67c74f4fd6f9ddf5b -->
 # ai-recap
 
 <p>
@@ -64,22 +64,26 @@ pi install git:github.com/AgwaB/ai-recap
 
 | 按钮 | 作用 |
 |---|---|
-| **X、Threads** | 复制图片，并打开已填好文字的发帖窗口。粘贴图片后即可发布。 |
+| **X、Threads** | 复制图片，并打开已填好文字的发帖窗口。粘贴图片后即可发布。选择全部卡片时，X 会得到一张包含所有卡片的图片；Threads 会保存带编号的图片，供你一起挑选。 |
 | **Instagram** | 按动态或快拍尺寸保存图片，并复制文案。 |
 | **保存** | 保存当前卡片或全部卡片。 |
-| **地球** | 复制一个链接，任何人都能通过它看到你的卡片。无需账号，也无需上传。 |
+| **地球** | 复制一个链接，任何人都能通过它看到你的卡片。无需账号、无需登录，也无需上传。 |
 
-本仓库的地址只会以很小、很淡的字印在小票底部，不会出现在帖子的文字里。如果你把回顾发布到了自己的 GitHub 页面，帖子里会带上该页面的链接。
+本仓库的地址只会以很小、很淡的字印在小票底部，不会出现在帖子的文字里。如果你请助手替你发布了一个页面，帖子里会带上该页面的链接。
+
+如果浏览器拒绝访问剪贴板，图片会被保存下来，链接则显示在文本框里，供你手动复制。链接很短，不到 500 个字符，旧链接仍然可以打开。
 
 在朋友的链接中点击 **VS** 复制代码，再粘贴到自己的回顾页面，就能打印一张对决小票。
 
 ## 统计范围
 
-- **仅限这台电脑上的日志：** Claude Code、Codex CLI、Pi、Antigravity 和 Kiro（估算值）。这些工具会删除旧日志，因此较早的月份可能缺失。
-- **Cursor 和 Grok Bot** 不在电脑上保存用量。告诉你的助手想要加入它们，它会说明该下载哪个 CSV。
+- **仅限这台电脑上的日志：** Pi、Claude Code、Codex、Antigravity、Kiro（估算值）、Gemini CLI、Qwen Code、Kimi、Amp、Droid、GitHub Copilot CLI、Grok Build、OpenClaw、Cline、Roo Code、Codebuff、OpenCode、Kilo、Goose、Hermes Agent 和 ZCode。这些工具会删除旧日志，因此较早的月份可能缺失。Claude Code 默认在 30 天后删除对话记录；更早的日子取自它自己的每日汇总，缓存 token 按估算分摊。
+- **已用真实日志试过：** Pi、Claude Code、Codex、Antigravity、Kiro、Cursor CSV 和 Grok Build。其余的根据公开的格式编写，并用虚构的日志测试过。如果哪个数字看起来不对，请提交 issue。
+- **Cursor 和 Grok Bot** 不在电脑上保存用量。请你的助手加入 Cursor，它会说明该下载哪个 CSV。
 - **Token** 包含缓存读取，往往占总量的 90% 以上。
 - **代码**按你今年自己的提交计算，不含 lock 文件和自动生成的文件。
-- **API 价格**只是粗略估算，并非你实际支付的金额。
+- **API 价格**只是估算，并非你实际支付的金额。价格来自 [models.dev](https://models.dev)（截至 2026-12-28），少数来自 Anthropic 的价格页；Pi 使用它自己记录的费用。超过模型上限的长提示会按更高的价格计算。一小时和 12 小时的缓存写入没有按更高价格计算，所以数字可能略低。当价格覆盖 60% 的 token 时才会显示这张卡片。
+- **你做过的事和你最常说的话**只读取 Pi、Claude Code 和 Codex 的对话。
 
 ## 隐私
 
@@ -104,11 +108,13 @@ pi remove git:github.com/AgwaB/ai-recap
 
 ## 须知
 
-- Codex 会请求在沙盒之外运行。请允许，否则卡片无法打开。
-- 已在 macOS、Windows 11 和 Debian 12 上测试。在 Linux 上把全部卡片分享到 Threads 时，会保存为文件而不是复制。
-- 如果已登录 [GitHub CLI](https://cli.github.com)，地球按钮还可以把回顾发布到你自己的 GitHub Pages。
+- Codex 会请求在沙盒之外运行，因为这条命令要写入你的主目录并打开一个文件。不会启动任何服务。请允许，否则卡片无法打开。
+- 已在 macOS、Windows 11 和 Debian 12 上测试。
+- 测试用 `npm test` 运行，GitHub Actions 会在 macOS、Windows 和 Linux 上运行它们。
+- 想要在自己的 GitHub Pages 上发布页面，请告诉你的助手。它会使用你的 [GitHub CLI](https://cli.github.com) 登录（`gh auth login`），并在发布前告诉你哪些内容会公开。
+- 想再次查看回顾，请打开 `~/ai-recap-<年份>/recap.html`。
 - 不使用助手时：`node scripts/recap.mjs`
 
 ## 许可证
 
-代码：[MIT](LICENSE)。字体（仅含部分字符）：Black Han Sans、Pretendard 和 Nanum Gothic Coding，采用 SIL Open Font License 1.1。
+代码：[MIT](LICENSE)。字体（仅含部分字符）：Black Han Sans、Pretendard 和 Nanum Gothic Coding，采用 SIL Open Font License 1.1。价格数据以及从其他工具学到的内容见 [THIRD_PARTY.md](THIRD_PARTY.md)。

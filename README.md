@@ -63,22 +63,26 @@ A card is left out when your logs have too little for it.
 
 | Button | What it does |
 |---|---|
-| **X, Threads** | Copies the picture and opens a post with the text filled in. Paste the picture and post. |
+| **X, Threads** | Copies the picture and opens a post with the text filled in. Paste the picture and post. For all cards, X gets one picture with every card on it; Threads saves numbered pictures for you to pick together. |
 | **Instagram** | Saves pictures in feed or story size and copies the caption. |
 | **Save** | Saves this card or all of them. |
-| **Globe** | Copies a link that shows your cards to anyone. No account and no upload. |
+| **Globe** | Copies a link that shows your cards to anyone. No account, no sign-in and no upload. |
 
-This repository's address is printed small and faint at the foot of the receipt, never in the text of your post. If you made your page public, the post links to that page.
+This repository's address is printed small and faint at the foot of the receipt, never in the text of your post. If you asked your agent to publish a page for you, the post links to that page.
+
+If a browser refuses the clipboard, the pictures are saved and the links appear in a text box to copy by hand. Links are short, under 500 characters, and older links still open.
 
 On a friend's link, press **VS** to copy their code, then paste it on your own recap to print a head-to-head receipt.
 
 ## What it counts
 
-- **Logs on this computer only:** Claude Code, Codex CLI, Pi, Antigravity, and Kiro (an estimate). Agents delete old logs, so earlier months may be missing.
-- **Cursor and Grok Bot** keep no usage on your computer. Ask your agent to add them, and it tells you which CSV to download.
+- **Logs on this computer only:** Pi, Claude Code, Codex, Antigravity, Kiro (an estimate), Gemini CLI, Qwen Code, Kimi, Amp, Droid, GitHub Copilot CLI, Grok Build, OpenClaw, Cline, Roo Code, Codebuff, OpenCode, Kilo, Goose, Hermes Agent and ZCode. Agents delete old logs, so earlier months may be missing. Claude Code deletes transcripts after 30 days by default; older days come from its own daily summary, with cache tokens spread by estimate.
+- **Tried on real logs:** Pi, Claude Code, Codex, Antigravity, Kiro, Cursor CSV and Grok Build. The others are built from published formats and tested on made-up logs. If a number looks wrong, please open an issue.
+- **Cursor and Grok Bot** keep no usage on your computer. Ask your agent to add Cursor, and it tells you which CSV to download.
 - **Tokens** include cache reads, often over 90% of the total.
 - **Code** is your own commits this year, without lock files and generated files.
-- **API prices** are a rough figure, not what you paid.
+- **API prices** are an estimate, not what you paid. Prices come from [models.dev](https://models.dev) (as of 2026-12-28) and a few from Anthropic's price page; Pi's own logged costs are used for Pi. Long prompts above a model's limit get the higher price. One-hour and 12-hour cache writes are not priced higher, so the figure can be a little low. The card shows when prices cover 60% of the tokens.
+- **What you worked on and what you said most** read only Pi, Claude Code and Codex conversations.
 
 ## Privacy
 
@@ -103,11 +107,13 @@ Your recap stays in `~/ai-recap-<year>/`. Delete that folder to remove it too.
 
 ## Good to know
 
-- Codex asks for permission to run outside its sandbox. Allow it, or the cards cannot open.
-- Tested on macOS, Windows 11 and Debian 12. On Linux, sharing all cards to Threads saves them as files instead of copying them.
-- If you are signed in to the [GitHub CLI](https://cli.github.com), the globe button also offers a page on your own GitHub Pages.
+- Codex asks for permission to run outside its sandbox, because the command writes to your home folder and opens a file. Nothing is served. Allow it, or the cards cannot open.
+- Tested on macOS, Windows 11 and Debian 12.
+- The tests run with `npm test`, and GitHub Actions runs them on macOS, Windows and Linux.
+- To get a page on your own GitHub Pages, ask your agent. It uses your [GitHub CLI](https://cli.github.com) sign-in (`gh auth login`) and shows what becomes public before it publishes.
+- To see the recap again, open `~/ai-recap-<year>/recap.html`.
 - Without an agent: `node scripts/recap.mjs`
 
 ## License
 
-Code: [MIT](LICENSE). Fonts (subsets): Black Han Sans, Pretendard and Nanum Gothic Coding, under the SIL Open Font License 1.1.
+Code: [MIT](LICENSE). Fonts (subsets): Black Han Sans, Pretendard and Nanum Gothic Coding, under the SIL Open Font License 1.1. Price data and what was learned from other tools: see [THIRD_PARTY.md](THIRD_PARTY.md).

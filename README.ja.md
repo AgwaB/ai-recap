@@ -1,4 +1,4 @@
-<!-- README translation source: README.md sha256=981c635a33be9b5a7a7594ee16d6ecd8af5064328999556273f13197a2568dd8 -->
+<!-- README translation source: README.md sha256=09cecf04f8a88cf7f5f5acbe8f26ce0f8413e0ace9ead5b67c74f4fd6f9ddf5b -->
 # ai-recap
 
 <p>
@@ -64,22 +64,26 @@ pi install git:github.com/AgwaB/ai-recap
 
 | ボタン | できること |
 |---|---|
-| **X、Threads** | 画像をコピーし、文章の入った投稿画面を開きます。画像を貼り付けて投稿してください。 |
+| **X、Threads** | 画像をコピーし、文章の入った投稿画面を開きます。画像を貼り付けて投稿してください。すべてのカードを選ぶと、X はすべてのカードを載せた画像 1 枚、Threads は番号付きの画像を保存するので、まとめて選べます。 |
 | **Instagram** | フィードまたはストーリーズのサイズで画像を保存し、文章をコピーします。 |
 | **保存** | このカードだけ、またはすべてを保存します。 |
-| **地球** | 誰でもあなたのカードを見られるリンクをコピーします。アカウントもアップロードも不要です。 |
+| **地球** | 誰でもあなたのカードを見られるリンクをコピーします。アカウントもログインもアップロードも不要です。 |
 
-このリポジトリのアドレスは、レシートのいちばん下に小さく薄く入るだけで、投稿の文章には入りません。自分の GitHub ページで公開した場合は、投稿にそのページのリンクが入ります。
+このリポジトリのアドレスは、レシートのいちばん下に小さく薄く入るだけで、投稿の文章には入りません。エージェントに頼んでページを公開した場合は、投稿にそのページのリンクが入ります。
+
+ブラウザーがクリップボードを許可しないときは、画像が保存され、リンクはテキストボックスに表示されるので、手でコピーしてください。リンクは短く（500 文字未満）、以前のリンクも開けます。
 
 友だちのリンクで **VS** を押してコードをコピーし、自分のリキャップに貼り付けると、対決レシートが出ます。
 
 ## 集計するもの
 
-- **このパソコンにあるログだけ：** Claude Code、Codex CLI、Pi、Antigravity、Kiro（推定値）。エージェントは古いログを消すため、以前の月が抜けていることがあります。
-- **Cursor と Grok Bot** は使用量をパソコンに残しません。追加したいとエージェントに伝えると、ダウンロードする CSV を教えてくれます。
+- **このパソコンにあるログだけ：** Pi、Claude Code、Codex、Antigravity、Kiro（推定値）、Gemini CLI、Qwen Code、Kimi、Amp、Droid、GitHub Copilot CLI、Grok Build、OpenClaw、Cline、Roo Code、Codebuff、OpenCode、Kilo、Goose、Hermes Agent、ZCode。エージェントは古いログを消すため、以前の月が抜けていることがあります。Claude Code は既定で 30 日たつと会話の記録を消します。それより古い日は Claude Code 自身の日ごとの集計から取り、キャッシュのトークンは推定で振り分けます。
+- **実際のログで試したもの：** Pi、Claude Code、Codex、Antigravity、Kiro、Cursor の CSV、Grok Build。ほかは公開されている形式をもとに作り、架空のログでテストしました。数字がおかしいときは、issue を開いてください。
+- **Cursor と Grok Bot** は使用量をパソコンに残しません。Cursor を追加したいとエージェントに伝えると、ダウンロードする CSV を教えてくれます。
 - **トークン**にはキャッシュの読み込みが含まれ、全体の90%を超えることもよくあります。
 - **コード**は今年の自分のコミットが対象です。ロックファイルと自動生成ファイルは除きます。
-- **API 料金**はおおよその値で、実際に払った金額ではありません。
+- **API 料金**は見積もりで、実際に払った金額ではありません。料金は [models.dev](https://models.dev)（2026-12-28 時点）と、一部は Anthropic の料金ページによります。Pi には Pi 自身が記録した費用を使います。モデルの上限を超える長いプロンプトには高いほうの料金を使います。1 時間と 12 時間のキャッシュ書き込みは高い料金にしていないため、少し低めに出ることがあります。料金がトークンの 60% をカバーしたときにカードが出ます。
+- **取り組んだことと、よく言った言葉**は、Pi、Claude Code、Codex の会話だけを読みます。
 
 ## プライバシー
 
@@ -104,11 +108,13 @@ pi remove git:github.com/AgwaB/ai-recap
 
 ## 知っておくこと
 
-- Codex は、サンドボックスの外で実行してよいか尋ねます。許可しないとカードを開けません。
-- macOS、Windows 11、Debian 12 で動作を確認しました。Linux で Threads にすべてのカードを共有すると、コピーの代わりにファイルとして保存されます。
-- [GitHub CLI](https://cli.github.com) にログインしていれば、地球ボタンから自分の GitHub Pages に公開することもできます。
+- Codex は、サンドボックスの外で実行してよいか尋ねます。このコマンドがホームフォルダーに書き込み、ファイルを開くためです。何かを公開するサーバーは動きません。許可しないとカードを開けません。
+- macOS、Windows 11、Debian 12 で動作を確認しました。
+- テストは `npm test` で動き、GitHub Actions が macOS、Windows、Linux で実行します。
+- 自分の GitHub Pages にページを公開したいときは、エージェントに頼んでください。[GitHub CLI](https://cli.github.com) のログイン（`gh auth login`）を使い、公開する前に何が公開されるかを見せます。
+- リキャップをもう一度見るには、`~/ai-recap-<年>/recap.html` を開いてください。
 - エージェントなしで使う場合：`node scripts/recap.mjs`
 
 ## ライセンス
 
-コード：[MIT](LICENSE)。フォント（一部の文字のみ収録）：Black Han Sans、Pretendard、Nanum Gothic Coding、SIL Open Font License 1.1。
+コード：[MIT](LICENSE)。フォント（一部の文字のみ収録）：Black Han Sans、Pretendard、Nanum Gothic Coding、SIL Open Font License 1.1。価格データと他のツールから学んだことは [THIRD_PARTY.md](THIRD_PARTY.md) を見てください。

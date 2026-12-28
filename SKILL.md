@@ -10,7 +10,7 @@ Counts tokens from logs on this computer and builds one offline HTML file: swipe
 Language: talk to the person in the language they write in or have set. With nothing to go by, for example a bare `/ai-recap`, use English. The cards come in Korean (`--lang ko`) and English (`--lang en`, for every other language).
 
 Rules
-- Everything runs locally. Never upload logs or records. The page goes online only when the person presses the button for it. Never print prompts (one exception: `topics.mjs sample`, after a yes), paths, repo names, account names, emails, keys or tokens.
+- Everything runs locally. Never upload logs or records. Nothing goes online unless the person asks you to publish. Never print prompts (one exception: `topics.mjs sample`, after a yes), paths, repo names, account names, emails, keys or tokens.
 - This computer's logs only. Do not ask about or look for other computers, moved or archived logs, account totals, or a name for the receipt. Do not read credentials or call account APIs.
 - Keep output out of any git repo: use `~/ai-recap-<year>/`.
 - Needs Node 22.15 or newer. No packages to install.
@@ -23,9 +23,9 @@ Say in one line that you are making it from the logs on this computer and that i
 node <skill>/scripts/recap.mjs --lang ko|en [--year <year>]
 ```
 
-Pass `--year` only if they named one. It counts, builds and opens the cards in the browser, and prints a summary. Files go to `~/ai-recap-<year>/`, called `$O` below.
+Pass `--year` only if they named one. It counts, builds and opens `recap.html` in the browser as a plain file, and prints a summary. Files go to `~/ai-recap-<year>/`, called `$O` below.
 
-If your host runs commands in a sandbox, as Codex does, ask for permission to run this command outside it from the start: it writes to the home folder and serves the page on 127.0.0.1. If the output has `notOpened`, the cards are not on screen yet: ask for permission and run the printed `run` command outside the sandbox. If they refuse, say that the cards did not open and give them the path of `recap.html` in `folder`, which opens in any browser.
+If your host runs commands in a sandbox, as Codex does, ask for permission to run this command outside it from the start: it writes to the home folder and opens a file. Nothing is served. If the output has `notOpened` instead of `opened`, the cards are not on screen yet: if the sandbox was the reason, ask for permission and run the same command again. If they refuse or it still fails, say that the cards did not open and give them the path in `notOpened`, which opens in any browser.
 
 Then tell them exactly three things, one short line each, in their language. Use `total` as printed, so it matches the card. Nothing else: no file paths, no cache notes, no addresses. (Only when the cards did not open, say so first.)
 
@@ -73,36 +73,30 @@ Only if they ask for it. Cursor and Grok Bot keep no usage on the computer. Open
 
 ## 3. Sharing happens in the page
 
-To show the recap again later, run the helper; do not open the file itself:
+`recap.html` is a plain file with no server, so the buttons work in any browser. To show the recap again later, open `~/ai-recap-<year>/recap.html`.
 
-```bash
-node <skill>/scripts/open.mjs --dir $O
-```
-
-It serves the page on 127.0.0.1 only, so the buttons work on their own:
-
-- **X, Threads**: show the picture first, then open the composer with the text, plus the page link if the page is public. Neither accepts a picture by address, so it waits on the clipboard and the person pastes it. For all cards, X gets one picture with every card on it (a post holds 4 photos) and Threads gets every card pasted at once (a post holds 20). Copying several needs the helper on macOS or Windows; otherwise the cards are saved as files to pick.
+- **X, Threads**: show the picture first, then open the composer with the text, plus the page link if the page is public. Neither accepts a picture by address, so the person pastes it. One card is copied. For all cards, X gets one picture with every card on it (a post holds 4 photos); Threads gets numbered picture files to pick together (a post holds 20).
 - **Instagram**: has no address that opens a post. Saves feed (3:4) or story (9:16) pictures, this card or all, and copies the caption.
 - **Save**: this card or all of them.
-- **Globe**: copies a link that shows their cards to anyone. No account, no sign-in, no upload: the numbers travel inside the link, after the `#`, which browsers do not send to the server. Cards from their conversations are left out. A link cannot be taken back once shared. Only when a GitHub account is already signed in to the GitHub CLI does it also offer a page of their own at `<account>.github.io/my-ai-recap/`.
+- **Globe**: copies a link that shows their cards to anyone. No account, no sign-in, no upload: the numbers travel inside the link, after the `#`, which browsers do not send to the server. Cards from their conversations are left out. A link cannot be taken back once shared.
+- If the browser refuses the clipboard, pictures are saved as files and the links or text appear in a text box to copy by hand.
 - The person presses these buttons. Never press them, publish or post for the person.
 
-Only if the person asks you to publish instead: run `publish.mjs --dir $O` first (it changes nothing), show the account, address and what becomes public, and add `--account NAME --yes` after they agree. To take the page down: `publish.mjs --dir $O --unpublish --account NAME --yes`.
+The page has no GitHub page of its own and no sign-in. Only if the person asks you to publish a page of their own: run `publish.mjs --dir $O` first (it changes nothing). It uses the GitHub CLI sign-in; if they are not signed in, ask them to run `gh auth login`. Show the account, address and what becomes public, and add `--account NAME --yes` after they agree. To take the page down: `publish.mjs --dir $O --unpublish --account NAME --yes`.
 
-A link is optional: pictures can be posted without one, so never push a person to share one or to make a GitHub account. For a page of their own on GitHub:
-
-- Work account blocked: they can press "use another account" on the page.
-- "The program behind this page has stopped", or they ask to reopen the recap: run `open.mjs` again. It stops by itself after two quiet hours.
-- A repo named `my-ai-recap` that this skill did not make is never touched; `my-ai-recap-2` is used instead.
+A link is optional: pictures can be posted without one, so never push a person to share one or to make a GitHub account. A repo named `my-ai-recap` that this skill did not make is never touched; `my-ai-recap-2` is used instead.
 
 ## Duels
 
-A visitor of a published recap can copy a duel code (VS). Pasting it on your own open `recap.html` prints a head-to-head receipt. For a friend's code in chat, run `render.mjs --data $O/recap.json --out $O/recap.html --vs <code>`.
+A visitor of a published recap can copy a duel code (VS). Pasting it on your own open `recap.html` prints a head-to-head receipt. For a friend's code in chat, run `render.mjs --data $O/recap.json --out $O/recap.html --vs '<code>'`, with the code in single quotes (it starts with `#`, which a shell reads as a comment); if `$O/published.json` exists, add `--site` with its `site` so the page keeps its address.
 
 ## What the numbers mean
 
 - "What I said most" counts whole messages that exactly match a fixed list of everyday replies. "What I worked on most" is a model's judgement, so call it rough.
 - Tokens include cache reads, often over 90%. Explain this only if they ask about the total.
 - Lines of code count the person's own commits, without lock files and generated files. They include code agents wrote.
-- "At API prices" uses prices that Pi logged per model, and shows only when they cover 60% of the tokens.
+- "At API prices" is an estimate, not what the person paid. Prices come from models.dev (as of 2026-12-28) and a few from Anthropic's price page; for Pi, the costs Pi logged. Long prompts above a model's limit get the higher price. One-hour and 12-hour cache writes are not priced higher, so it can be a little low. The card shows only when prices cover 60% of the tokens.
+- Counted agents: Pi, Claude Code, Codex, Antigravity, Kiro, Gemini CLI, Qwen Code, Kimi, Amp, Droid, GitHub Copilot CLI, Grok Build, OpenClaw, Cline, Roo Code, Codebuff, OpenCode, Kilo, Goose, Hermes Agent, ZCode, and Cursor by CSV. Tried on real logs: Pi, Claude Code, Codex, Antigravity, Kiro, Cursor CSV and Grok Build; the others are built from published formats and tested on made-up logs. If a number looks wrong, ask the person to open an issue.
+- Claude Code deletes transcripts after 30 days by default. Older days come from its own daily summary, with cache tokens spread by estimate, so `logsFrom` can be earlier than the oldest transcript.
+- "What I worked on" and "what I said most" read only Pi, Claude Code and Codex conversations.
 - Kiro logs no tokens. Its figure is the context share of each call times a 1M window, marked `*` on the receipt.
