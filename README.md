@@ -4,7 +4,7 @@
 
 A skill for Claude Code, Codex and Pi. It counts the logs already on your computer and opens your year in the browser in about a minute.
 
-![Five sample cards: total tokens, busiest hour, what I worked on most, my type this year, and a receipt](docs/hero.png)
+![Five sample cards: total tokens, working on Halloween, lines added and deleted, my type this year with a portrait, and a receipt](docs/hero.png)
 
 <sub>Sample cards with made-up numbers.</sub>
 
@@ -41,11 +41,17 @@ It answers in the language you ask in, English by default. The cards come in Eng
 
 ## Cards
 
-![Nine more sample cards: peak day, streak, busiest day, model of the year, top model each month, cache, code, API prices, and what I told AI most](docs/cards.png)
+![Nine more sample cards](docs/cards.png)
 
-You also get one of seven types:
+**No two people get the same set.** Your own year picks the colours, how each card is drawn and where the words go. These are the same four cards for four people:
 
-![Seven types: Night Shift Lead, Weekend Warrior, Early Bird, One-Model Loyalist, Model Sommelier, Code Janitor, Speed Reader](docs/types.png)
+![The same four cards for four people, each in different colours, charts and layouts](docs/looks.png)
+
+You also get one of fourteen types, with a portrait of your own and the number that earned it. The shirt is your twelve months.
+
+![Fourteen types with portraits: Night Shift Lead, Night Owl, Early Bird, Lunch Skipper, Weekend Warrior, Deadline Sprinter, One-Model Loyalist, Model Sommelier, Model Hopper, Code Janitor, Code Factory, Repo Octopus, Prolific Author, Speed Reader](docs/types.png)
+
+Worked hard on a holiday? It gets its own card: New Year's Day, Valentine's Day, Pi Day, April Fools', Halloween, Thanksgiving, Christmas or New Year's Eve. The Korean cards have Lunar New Year, Children's Day and Chuseok instead of Thanksgiving.
 
 A card is left out when your logs have too little for it.
 
@@ -56,11 +62,11 @@ A card is left out when your logs have too little for it.
 | **X, Threads** | Copies the picture and opens a post with the text filled in. Paste the picture and post. |
 | **Instagram** | Saves pictures in feed or story size and copies the caption. |
 | **Save** | Saves this card or all of them. |
-| **Globe** | Puts your recap on your own GitHub Pages. Optional, and public. |
+| **Globe** | Copies a link that shows your cards to anyone. No account and no upload. |
 
 This repository's address is printed small and faint at the foot of the receipt, never in the text of your post. If you made your page public, the post links to that page.
 
-On a friend's public page, press **VS** to copy their code, then paste it on your own recap to print a head-to-head receipt.
+On a friend's link, press **VS** to copy their code, then paste it on your own recap to print a head-to-head receipt.
 
 ## What it counts
 
@@ -75,7 +81,7 @@ On a friend's public page, press **VS** to copy their code, then paste it on you
 - Counting happens on your computer. There is no analytics and no server of ours.
 - Your conversations are analysed only if you say yes. What you typed then goes to the model your agent already uses. Links, numbers and messages about secrets are taken out first, but names written as plain words can remain.
 - The cards never show prompts, file paths, repository names or account names. After a yes, they show kinds of work, everyday replies such as "continue", and counts.
-- Your page goes online only when you press the globe button.
+- A shared link carries the numbers on your cards inside the link itself, after the `#`, which browsers do not send to the server. Anyone with the link can see them, and a link cannot be taken back. Cards from your conversations are left out.
 
 ## Update or remove
 
@@ -95,7 +101,7 @@ Your recap stays in `~/ai-recap-<year>/`. Delete that folder to remove it too.
 
 - Codex asks for permission to run outside its sandbox. Allow it, or the cards cannot open.
 - Tested on macOS. Windows and Linux are not tested yet.
-- The globe button needs a GitHub account signed in to the [GitHub CLI](https://cli.github.com). Everything else works without one.
+- If you are signed in to the [GitHub CLI](https://cli.github.com), the globe button also offers a page on your own GitHub Pages.
 - Without an agent: `node scripts/recap.mjs`
 
 ## License

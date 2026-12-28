@@ -19,5 +19,8 @@
     "prompts": [
       "./prompts/ai-recap.md"
     ]
+  },
+  "scripts": {
+    "viewer": "node scripts/render.mjs --site-out docs/index.html --empty"
   }
 }

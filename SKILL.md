@@ -84,15 +84,13 @@ It serves the page on 127.0.0.1 only, so the buttons work on their own:
 - **X, Threads**: show the picture first, then open the composer with the text, plus the page link if the page is public. Neither accepts a picture by address, so it waits on the clipboard and the person pastes it. For all cards, X gets one picture with every card on it (a post holds 4 photos) and Threads gets every card pasted at once (a post holds 20). Copying several needs the helper on macOS or Windows; otherwise the cards are saved as files to pick.
 - **Instagram**: has no address that opens a post. Saves feed (3:4) or story (9:16) pictures, this card or all, and copies the caption.
 - **Save**: this card or all of them.
-- **Globe**: makes the page public at `<account>.github.io/my-ai-recap/`. Separate from posting, and optional. The page asks which account when there are several, and signs in with a code when there are none. Once public it becomes a copy-link button.
+- **Globe**: copies a link that shows their cards to anyone. No account, no sign-in, no upload: the numbers travel inside the link, after the `#`, which browsers do not send to the server. Cards from their conversations are left out. A link cannot be taken back once shared. Only when a GitHub account is already signed in to the GitHub CLI does it also offer a page of their own at `<account>.github.io/my-ai-recap/`.
 - The person presses these buttons. Never press them, publish or post for the person.
 
 Only if the person asks you to publish instead: run `publish.mjs --dir $O` first (it changes nothing), show the account, address and what becomes public, and add `--account NAME --yes` after they agree. To take the page down: `publish.mjs --dir $O --unpublish --account NAME --yes`.
 
-A link is optional: pictures can be posted without one, so never push a person to make a GitHub account. When they do want a link:
+A link is optional: pictures can be posted without one, so never push a person to share one or to make a GitHub account. For a page of their own on GitHub:
 
-- Nothing has to be installed. The person signs in on the page with a short code. The sign-in stays in the helper's memory and is gone when it stops. Accounts already signed in to the GitHub CLI are offered too.
-- The page says it needs `gh`: this copy has no `CLIENT_ID` in `scripts/github.mjs`. Offer to install the GitHub CLI (https://cli.github.com); the page notices without a restart.
 - Work account blocked: they can press "use another account" on the page.
 - "The program behind this page has stopped", or they ask to reopen the recap: run `open.mjs` again. It stops by itself after two quiet hours.
 - A repo named `my-ai-recap` that this skill did not make is never touched; `my-ai-recap-2` is used instead.
