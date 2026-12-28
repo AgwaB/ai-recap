@@ -25,7 +25,9 @@ node <skill>/scripts/recap.mjs --lang ko|en [--year <year>]
 
 Pass `--year` only if they named one. It counts, builds and opens the cards in the browser, and prints a summary. Files go to `~/ai-recap-<year>/`, called `$O` below.
 
-Then tell them exactly three things, one short line each, in their language. Use `total` as printed, so it matches the card. Nothing else: no file paths, no cache notes, no addresses.
+If your host runs commands in a sandbox, as Codex does, ask for permission to run this command outside it from the start: it writes to the home folder and serves the page on 127.0.0.1. If the output has `notOpened`, the cards are not on screen yet: ask for permission and run the printed `run` command outside the sandbox. If they refuse, say that the cards did not open and give them the path of `recap.html` in `folder`, which opens in any browser.
+
+Then tell them exactly three things, one short line each, in their language. Use `total` as printed, so it matches the card. Nothing else: no file paths, no cache notes, no addresses. (Only when the cards did not open, say so first.)
 
 > 137.5B tokens this year. You are a "91-Day Streak Night Shift Lead".
 > This counts only this computer, since 21 July (`logsFrom`). Older logs may already be deleted.

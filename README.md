@@ -93,6 +93,7 @@ Your recap stays in `~/ai-recap-<year>/`. Delete that folder to remove it too.
 
 ## Good to know
 
+- Codex asks for permission to run outside its sandbox. Allow it, or the cards cannot open.
 - Tested on macOS. Windows and Linux are not tested yet.
 - The globe button needs a GitHub account signed in to the [GitHub CLI](https://cli.github.com). Everything else works without one.
 - Without an agent: `node scripts/recap.mjs`
