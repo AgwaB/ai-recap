@@ -1,0 +1,23 @@
+{
+  "name": "ai-recap",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Your year with AI coding agents, as cards and a receipt",
+  "license": "MIT",
+  "repository": "github:AgwaB/ai-recap",
+  "keywords": [
+    "pi-package",
+    "agent-skill"
+  ],
+  "engines": {
+    "node": ">=22.15"
+  },
+  "pi": {
+    "skills": [
+      "./SKILL.md"
+    ],
+    "prompts": [
+      "./prompts/ai-recap.md"
+    ]
+  }
+}
