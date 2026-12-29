@@ -3,8 +3,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { describe, test } from "node:test";
-import { execFileSync } from "node:child_process";
-import { ROOT, asset, loadCards, makePerson } from "./helpers.mjs";
+import { asset, loadCards, makePerson } from "./helpers.mjs";
 
 const unesc = (t) => t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 const box = { x: 84, y: 400, w: 912, h: 1100 };
@@ -48,26 +47,19 @@ describe("pictures: money", () => {
   });
 });
 
-// The four pictures that came back: the same drawing as git HEAD once the movement is taken off.
-const strip = (svg) => svg.replace(/ class="a-\w+" style="[^"]*"/g, "").replace(/<\/?g( data-pic="1")?>/g, "");
-let HEAD = null; try { HEAD = execFileSync("git", ["show", "HEAD:assets/cards.js"], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }); } catch {}
-const loadHead = (lang) => { const canvas = { getContext: () => ({ font: "", measureText(t) { return { width: String(t).length * parseFloat(this.font) * 0.55 }; } }) }; return new Function("document", "SITE", "LANG", "HOME", HEAD + "\nreturn { PIC, PALS, CARDS, STR, lookOf }")({ createElement: () => canvas }, "", lang, ""); };
-describe("pictures: books, calendar, page and windows as published", { skip: HEAD ? false : "no git history here" }, () => {
-  test("each equals git HEAD apart from movement, for many people and every palette", () => {
-    for (const lang of ["en", "ko"]) {
-      const c = loadCards(lang), h = loadHead(lang); let pages = 0;
-      for (let i = 0; i < 60; i++) {
-        const d = makePerson(7000 + i * 3571, { lang }), r = c.PALS[i % 10][i % 6], b = { x: 84, y: 300 + (i % 3) * 40, w: 912, h: 1000 + (i % 4) * 60 };
-        for (const pic of ["books", "wall", "windows"]) { const a = c.PIC[pic](b, r, d, c.STR[lang]), z = h.PIC[pic](b, r, d, h.STR[lang]); assert.notEqual(a, z, `${pic} has movement`); assert.equal(strip(a), z, `${lang} ${pic} person ${i}`); }
-        const page = { ...d, out: Math.round(d.tok * (0.16 + (i % 5) * 0.1)) };
-        // the box may differ a little with the headline number: the rows of words are the same
-        const words = (svg) => [...svg.matchAll(/<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)" height="18" fill="(#1c1712|#cfc8b8)"/g)].map((m) => m.slice(1).join(" ")), [wa, wb] = [words(c.CARDS.total(page, c.STR[lang])), words(h.CARDS.total(page, h.STR[lang]))], n = Math.min(wa.length, wb.length);
-        assert.ok(n > 100); assert.deepEqual(wa.slice(0, n).map((x) => x.split(" ").slice(0, 2).join()), wb.slice(0, n).map((x) => x.split(" ").slice(0, 2).join()), `${lang} page person ${i}: the same dense page`); pages++;
-      }
-      assert.ok(pages > 40);
-      for (const k of ["books"]) assert.deepEqual(c.STR[lang].cacheCap[k], h.STR[lang].cacheCap[k]);
-      assert.equal(c.STR[lang].lit, h.STR[lang].lit); // the calendar caption now also names the small dots
+// What these four pictures live from: things one can count, and movement on them.
+describe("pictures: books, calendar, page and windows stay countable", () => {
+  for (const lang of ["en", "ko"]) test(`${lang}: a hundred books, every day, all 24 hours, a dense page`, () => {
+    const c = loadCards(lang), s = c.STR[lang]; let pages = 0;
+    for (let i = 0; i < 60; i++) {
+      const d = makePerson(7000 + i * 3571, { lang }), r = c.PALS[i % 10][i % 6], b = { x: 84, y: 300 + (i % 3) * 40, w: 912, h: 1000 + (i % 4) * 60 };
+      const [books, wall, windows] = ["books", "wall", "windows"].map((k) => c.PIC[k](b, r, d, s)); for (const p of [books, wall, windows]) assert.match(p, / class="a-/, "has movement");
+      assert.equal([...books.matchAll(/<rect [^>]*height="([\d.]+)" [^>]*rx="3"/g)].filter((m) => +m[1] > 20).length, 100);
+      assert.ok([...wall.matchAll(/<circle /g)].length >= 365);
+      assert.deepEqual([...windows.matchAll(/<text [^>]*>(\d+)<\/text>/g)].map((m) => +m[1]).sort((x, y) => x - y), Array.from({ length: 24 }, (_, h) => h));
+      const page = c.CARDS.total({ ...d, out: Math.round(d.tok * (0.16 + (i % 5) * 0.1)) }, s); assert.ok([...page.matchAll(/<rect [^>]*height="18" fill="(?:#1c1712|#cfc8b8)"/g)].length > 100); pages++;
     }
+    assert.equal(pages, 60);
   });
 });
 
