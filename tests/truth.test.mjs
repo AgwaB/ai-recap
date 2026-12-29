@@ -119,3 +119,5 @@ describe("finish", () => {
     for (const lang of ["ko", "en"]) { const c = loadCards(lang), s = c.STR[lang]; for (let i = 0; i < 40; i++) { const d = makePerson(300 + i * 7919, { lang }), svg = c.CARDS.model({ ...d, mod: [d.mod[0]], nm: 1 }, s); assert.ok(svg.includes('fill="#ffc400"'), `person ${i}: gold medal`); assert.ok(texts(svg).includes("1")); } }
   });
 });
+
+test("the big disc of the total card reaches both lower corners", () => { const c = loadCards("en"), m = c.CARDS.total({ ...makePerson(1, { lang: "en" }) }, c.STR.en); for (let i = 1; i < 400; i++) { const d = makePerson(i, { lang: "en" }), svg = c.CARDS.total(d, c.STR.en), k = svg.match(/<circle cx="600" cy="(\d+)" r="840"/); if (!k) continue; const half = Math.sqrt(840 ** 2 - (1920 - +k[1]) ** 2); assert.ok(600 - half <= 0 && 600 + half >= 1080, `cy ${k[1]}`); return; } assert.fail("no such card" + m.length); });

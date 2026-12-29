@@ -252,6 +252,20 @@ describe("page.html and page.css", () => {
   });
 });
 
+describe("app.js: fingers", () => {
+  const inside = { closest: (q) => (q === "#wrap" ? {} : null) }, outside = { closest: () => null };
+  const swipe = (p, dx, dy = 0, { target = inside, fingers = 1 } = {}) => { p.fire("touchstart", { target, touches: Array.from({ length: fingers }, () => ({ clientX: 200, clientY: 300 })) }); p.fire("touchend", { changedTouches: [{ clientX: 200 + dx, clientY: 300 + dy }] }); };
+  const place = (p) => +p.card.attrs["aria-label"].split(" / ")[0];
+  test("a swipe to the left goes on, to the right goes back; short, steep, two-finger swipes and the ends do nothing", async () => {
+    const p = await page({ data: makePerson(3, { lang: "en" }), phone: true }); assert.equal(place(p), 1);
+    swipe(p, -120); assert.equal(place(p), 2); swipe(p, -120); assert.equal(place(p), 3); swipe(p, 120); assert.equal(place(p), 2);
+    swipe(p, -30); swipe(p, -120, 200); swipe(p, -120, 0, { fingers: 2 }); swipe(p, -120, 0, { target: outside }); assert.equal(place(p), 2);
+    swipe(p, 120); assert.equal(place(p), 1); swipe(p, 120); assert.equal(place(p), 1, "the first card stays");
+  });
+  test("a swipe behind an open sheet does nothing", async () => { const p = await page({ data: makePerson(3, { lang: "en" }), phone: true }); p.ACT.save(); swipe(p, -120); assert.equal(place(p), 1); });
+  test("the progress bar is dark on light cards and white on dark ones", () => { const css = fs.readFileSync(asset("page.css"), "utf8"); assert.match(css, /#prog\.dark i\.on\{background:#000b\}/); });
+});
+
 // Chrome keeps a card's parts on their own layers while the class "in" holds their movement, and draws them slightly blurred.
 describe("app.js: the movement ends", () => {
   test("'in' comes off once the card's animations have finished, also when cards change quickly, and never from a later card", async () => {
