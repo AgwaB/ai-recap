@@ -36,12 +36,12 @@ class El {
 // phone: a touch screen. oldDialog: Safari before 15.4, where <dialog> is a plain element without open, showModal or close. popups: false when the browser blocks new windows.
 // film: a stand-in for FILM.make, as if this browser could make clips (node has no video encoder); tunes: false when it could not make the music.
 // share: navigator.share on a phone. reduce: less motion asked for.
-async function page({ data, site = "", visit = false, refuse = true, phone = false, oldDialog = false, popups = true, film = null, tunes = true, share = null, reduce = false }) {
+async function page({ data, site = "", visit = false, refuse = true, phone = false, oldDialog = false, popups = true, film = null, tunes = true, share = null, reduce = false, lang = "en" }) {
   const doc = { saved: [], root: null, active: null }, ids = {}, on = {};
   doc.root = new El("body", doc);
   for (const id of ["payload", "toast", "sheet", "card", "prog", "prev", "next", "bar", "fonts", "say"]) { ids[id] = new El(id === "sheet" ? "dialog" : "div", doc); doc.root.append(ids[id]); }
   if (oldDialog) { delete ids.sheet.open; Object.assign(ids.sheet, { showModal: undefined, close: undefined }); }
-  ids.payload.textContent = JSON.stringify({ data, lang: "en", site, visit, vs: null, view: VIEW, repo: "https://github.com/example/ai-recap" });
+  ids.payload.textContent = JSON.stringify({ data, lang, site, visit, vs: null, view: VIEW, repo: "https://github.com/example/ai-recap" });
   const copied = [];
   const document = { getElementById: (id) => ids[id], querySelector: (q) => ids[q.slice(1)], createElement: (t) => new El(t, doc), documentElement: {}, body: doc.root, get activeElement() { return doc.active; }, fonts: { load: async () => {} } };
   const clipboard = refuse ? { writeText: async () => { throw new Error("NotAllowedError"); }, write: async () => { throw new Error("NotAllowedError"); } } : { writeText: async (t) => { copied.push(t); }, write: async () => { copied.push("picture"); } };
@@ -382,5 +382,29 @@ describe("app.js: moving cards", () => {
     const make = made(), p = await page({ data, film: make, tunes: false, phone: true, share: async () => {} }); await settle(); p.ACT.x(); p.sheet.querySelector("div.shapes").children[1].onclick();
     assert.ok(p.sheet.querySelector("button.tune").hidden); await btn(p, "Make video").onclick(); assert.equal(make.calls[0].music, false);
     await p.ACT.share(); assert.ok(p.sheet.querySelector("button.tune").hidden); assert.equal(p.sheet.querySelector("div.with"), null, "no frame for a switch that is not there");
+  });
+});
+
+describe("the words a post starts with", () => {
+  const posted = async (o, k = "x") => { const p = await page({ refuse: false, ...o }); p.ACT[k](); await p.sheet.querySelector("button.pill").onclick(); return new URL(p.opened[0]).searchParams; };
+  const weight = (t) => [...t].reduce((n, c) => n + (c.codePointAt(0) < 0x1100 ? 1 : 2), 0);
+  const person = { ...makePerson(3, { lang: "en" }), y: 2026, tok: 332875489834, streak: 140, act: 311, mod: [["Opus 5.5", 98176880853], ["GPT-5.5", 20554131690]], nm: 52, git: [75, 7250, 5250787, 1022799], usd: 257128, cov: 0.98, calls: 1317842, hr: Array.from({ length: 24 }, (_, i) => (i < 6 ? 4.6 : 72.4 / 18)) };
+
+  test("the year in numbers, in the language of the cards, without a word about the skill", async () => {
+    const ko = (await posted({ data: person, lang: "ko" })).get("text"), en = (await posted({ data: person }, "threads")).get("text");
+    assert.match(ko, /^나의 2026 AI recap\n\n토큰 3,329억 개\n311일 사용, 140일 연속\n가장 많이 쓴 모델 Opus 5\.5\n28%는 새벽에 사용\n/);
+    assert.match(ko, /\nAPI 정가로 약 \$257,000\n\n올해 나의 유형: \S/);
+    assert.match(en, /^My 2026 AI recap\n\n333B tokens\n311 days, 140 in a row\nTop model: Opus 5\.5\n28% between midnight and 6 a\.m\.\n/);
+    assert.match(en, /\nAbout \$257,000 at API prices\n\nMy type: \S/);
+    assert.ok(!/[가-힣]/.test(en)); assert.equal(ko.split("7,250").length, 2, "commits are said once, as a line or in the type"); for (const t of [ko, en]) assert.doesNotMatch(t, /github|ㅋ|undefined|NaN/i);
+  });
+
+  test("what has no card has no line", async () => {
+    const t = (await posted({ data: { ...person, mod: [], nm: 0, git: null, usd: null, streak: 1, act: 1, hr: Array(24).fill(0), calls: 0 } })).get("text");
+    assert.match(t, /^My 2026 AI recap\n\n333B tokens\n1 day\n\nMy type: [^\n]+$/);
+  });
+
+  test("it fits a free X post with the page link, whoever the person is", async () => {
+    for (let i = 1; i <= 25; i++) for (const lang of ["ko", "en"]) { const q = await posted({ data: { ...makePerson(i, { lang }), ...(i % 5 ? {} : { mod: [["M".repeat(60), 9e9]] }) }, lang, site: "https://someone.github.io/ai-recap-2026/" }); assert.ok(weight(q.get("text")) + 24 <= 280, q.get("text")); assert.match(q.get("text"), /tokens?\n|토큰/); }
   });
 });
