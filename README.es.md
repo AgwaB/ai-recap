@@ -64,7 +64,7 @@ Si tus registros no dan para una tarjeta, esa tarjeta no aparece.
 
 | Botón | Qué hace |
 |---|---|
-| **X, Threads** | Copia la imagen y abre una publicación con el texto ya escrito. Pega la imagen (en el móvil, mantén pulsado el cuadro de texto y toca Pegar) y publica. Con todas las tarjetas, X recibe una sola imagen con todas ellas; Threads guarda imágenes numeradas para que las elijas juntas. |
+| **X, Threads** | Copia la imagen y abre una publicación con el texto ya escrito. Pega la imagen (en el móvil, mantén pulsado el cuadro de texto y toca Pegar) y publica. Con todas las tarjetas, X recibe un solo vídeo con música que las une o una sola imagen con todas ellas; Threads guarda vídeos o imágenes numerados para que los elijas juntos. |
 | **Instagram** | Guarda las imágenes en tamaño de feed o de historia y copia el texto. |
 | **Guardar** | Guarda esta tarjeta o todas. |
 | **Globo** | Copia un enlace con el que cualquiera puede ver tus tarjetas. Sin cuenta, sin iniciar sesión y sin subir nada. |

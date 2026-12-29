@@ -63,7 +63,7 @@ A card is left out when your logs have too little for it.
 
 | Button | What it does |
 |---|---|
-| **X, Threads** | Copies the picture and opens a post with the text filled in. Paste the picture (on a phone, hold the text box and tap Paste) and post. For all cards, X gets one picture with every card on it; Threads saves numbered pictures for you to pick together. |
+| **X, Threads** | Copies the picture and opens a post with the text filled in. Paste the picture (on a phone, hold the text box and tap Paste) and post. For all cards, X gets one video with music joining every card or one picture with every card on it; Threads saves numbered clips or pictures for you to pick together. |
 | **Instagram** | Saves pictures in feed or story size and copies the caption. |
 | **Save** | Saves this card or all of them. |
 | **Globe** | Copies a link that shows your cards to anyone. No account, no sign-in and no upload. |

@@ -34,7 +34,9 @@ class El {
 
 // Runs cards.js, link.js and app.js as the page does (one script), with the clipboard refusing or accepting.
 // phone: a touch screen. oldDialog: Safari before 15.4, where <dialog> is a plain element without open, showModal or close. popups: false when the browser blocks new windows.
-async function page({ data, site = "", visit = false, refuse = true, phone = false, oldDialog = false, popups = true }) {
+// film: a stand-in for FILM.make, as if this browser could make clips (node has no video encoder); tunes: false when it could not make the music.
+// share: navigator.share on a phone. reduce: less motion asked for.
+async function page({ data, site = "", visit = false, refuse = true, phone = false, oldDialog = false, popups = true, film = null, tunes = true, share = null, reduce = false }) {
   const doc = { saved: [], root: null, active: null }, ids = {}, on = {};
   doc.root = new El("body", doc);
   for (const id of ["payload", "toast", "sheet", "card", "prog", "prev", "next", "bar", "fonts", "say"]) { ids[id] = new El(id === "sheet" ? "dialog" : "div", doc); doc.root.append(ids[id]); }
@@ -43,16 +45,16 @@ async function page({ data, site = "", visit = false, refuse = true, phone = fal
   const copied = [];
   const document = { getElementById: (id) => ids[id], querySelector: (q) => ids[q.slice(1)], createElement: (t) => new El(t, doc), documentElement: {}, body: doc.root, get activeElement() { return doc.active; }, fonts: { load: async () => {} } };
   const clipboard = refuse ? { writeText: async () => { throw new Error("NotAllowedError"); }, write: async () => { throw new Error("NotAllowedError"); } } : { writeText: async (t) => { copied.push(t); }, write: async () => { copied.push("picture"); } };
-  const navigator = { language: "en", platform: "MacIntel", clipboard };
+  const navigator = { language: "en", platform: "MacIntel", clipboard, ...(share ? { share, canShare: (d) => d.files.length <= 10 } : {}) };
   const location = { href: FILE, hash: "", reload() {} };
   const opened = [], window = { open: (u) => { opened.push(u); return popups ? {} : null; } };
   class Img { async decode() {} }
-  const src = [fs.readFileSync(asset("cards.js"), "utf8"), fs.readFileSync(asset("link.js"), "utf8"), fs.readFileSync(asset("app.js"), "utf8")].join("\n") + "\nreturn { ACT, ready: () => window.recapReady };";
+  const src = [fs.readFileSync(asset("cards.js"), "utf8"), fs.readFileSync(asset("link.js"), "utf8"), fs.readFileSync(asset("film.js"), "utf8"), film ? `FILM.can = async () => ({ codec: 'avc1.640028' }); FILM.make = MAKE; FILM.hear = async () => ${tunes ? 2112 : null};` : "", fs.readFileSync(asset("app.js"), "utf8")].join("\n") + "\nreturn { ACT, ready: () => window.recapReady };";
   // Toasts and freeing saved pictures wait seconds; those timers must not keep the test running.
   const later = (f, ms) => { const t = setTimeout(f, ms); if (ms >= 1000) t.unref(); return t; };
-  const run = new Function("document", "navigator", "location", "window", "addEventListener", "matchMedia", "Image", "ClipboardItem", "setTimeout", src);
+  const run = new Function("document", "navigator", "location", "window", "addEventListener", "matchMedia", "Image", "ClipboardItem", "setTimeout", "MAKE", src);
   const listen = (type, f) => (on[type] ??= []).push(f), fire = (type, e = {}) => (on[type] ?? []).forEach((f) => f(e));
-  const app = run(document, navigator, location, window, listen, (q) => ({ matches: phone && /coarse/.test(q) }), Img, class { constructor(o) { this.o = o; } }, later);
+  const app = run(document, navigator, location, window, listen, (q) => ({ matches: (phone && /coarse/.test(q)) || (reduce && /reduce/.test(q)) }), Img, class { constructor(o) { this.o = o; } }, later, film);
   for (let i = 0; i < 50 && !app.ready(); i++) await new Promise((r) => setTimeout(r, 10));
   assert.ok(app.ready(), "the page started");
   return { ...app, sheet: ids.sheet, toast: ids.toast, card: ids.card, prev: ids.prev, next: ids.next, doc, copied, opened, location, fire };
@@ -278,5 +280,107 @@ describe("app.js: the movement ends", () => {
     assert.ok(p.card.cls.has("in"), "a cancelled movement took 'in' off");
     runs[2].ok(); await flush();
     assert.equal(p.card.cls.has("in"), false, "'in' stayed after the movement ended");
+  });
+});
+
+// Moving cards. Node has no video encoder, so FILM.make is a stand-in here; the clips themselves are checked in tests/film.test.mjs.
+describe("app.js: moving cards", () => {
+  const data = makePerson(3, { lang: "en" }), mp4 = () => new Blob(["mp4"], { type: "video/mp4" });
+  const made = () => { const calls = []; const f = async (cards, o) => { calls.push({ keys: cards.map((c) => c.key), film: !!o.film, music: !!o.music }); o.step?.(0.5); return mp4(); }; f.calls = calls; return f; };
+  const btn = (p, text) => p.sheet.all().find((b) => b.tagName === "button" && !b.hidden && b.textContent === text);
+  const kinds = (p) => p.sheet.querySelector("div.kinds");
+  const settle = async () => { for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0)); };
+  const n = (p) => +p.card.getAttribute("aria-label").match(/\/ (\d+)/)[1];
+
+  test("Threads, all: numbered .mp4 clips by default, then a second tap opens Threads; Pictures keeps the picture files", async () => {
+    const make = made(), p = await page({ data, film: make }); await settle(); p.ACT.threads();
+    assert.ok(kinds(p).hidden, "no choice for one card: it is copied as a picture");
+    p.sheet.querySelector("div.shapes").children[1].onclick();
+    assert.equal(kinds(p).hidden, false); assert.equal(kinds(p).k, "move");
+    await btn(p, "Make video").onclick();
+    assert.equal(p.doc.saved.length, n(p)); p.doc.saved.forEach((f, i) => assert.match(f, new RegExp(`^ai-recap-2025-threads-all-${String(i + 1).padStart(2, "0")}-[a-z]+\\.mp4$`)));
+    assert.ok(make.calls.every((c) => c.keys.length === 1 && !c.film), "one clip per card");
+    assert.equal(p.opened.length, 0, "nothing opened before the second tap"); assert.match(p.sheet.querySelector("p").textContent, /pick the \d+ files that start with ai-recap-2025-threads-all/);
+    btn(p, "Open Threads").onclick(); assert.equal(p.opened.length, 1);
+    const q = await page({ data, film: made() }); await settle(); q.ACT.threads(); q.sheet.querySelector("div.shapes").children[1].onclick(); kinds(q).children[1].onclick();
+    await btn(q, "Open Threads").onclick(); assert.ok(q.doc.saved.length && q.doc.saved.every((f) => f.endsWith(".png")), q.doc.saved.join());
+  });
+
+  test("Threads, this card: copied as a picture as before; 'Save as a video' saves its clip", async () => {
+    const p = await page({ data, film: made(), refuse: false }); await settle(); p.ACT.threads();
+    await btn(p, "Save as a video").onclick(); assert.deepEqual(p.doc.saved, ["ai-recap-2025-threads-01-total.mp4"]); assert.match(p.sheet.querySelector("p").textContent, /attach the saved video, ai-recap-2025-threads-01-total\.mp4/);
+    p.ACT.threads(); await btn(p, "Open Threads").onclick(); assert.deepEqual(p.copied, ["picture"]);
+  });
+
+  test("X, all in one: one joined .mp4, never copied; Pictures keeps the collage that is copied", async () => {
+    const make = made(), p = await page({ data, film: make, refuse: false }); await settle(); p.ACT.x(); p.sheet.querySelector("div.shapes").children[1].onclick();
+    assert.match(p.sheet.querySelector("p").textContent, /saved as one video/);
+    await btn(p, "Make video").onclick();
+    assert.deepEqual(p.doc.saved, ["ai-recap-2025-x-all.mp4"]); assert.equal(make.calls.length, 1); assert.ok(make.calls[0].film); assert.equal(make.calls[0].keys.length, n(p)); assert.deepEqual(p.copied, []);
+    btn(p, "Open X").onclick(); assert.ok(p.opened[0].startsWith("https://x.com/intent/tweet?text="));
+    p.ACT.x(); p.sheet.querySelector("div.shapes").children[1].onclick(); kinds(p).children[1].onclick(); await btn(p, "Open X").onclick(); assert.deepEqual(p.copied, ["picture"]);
+  });
+
+  test("Save: pictures by default; Video saves a clip of this card or every card", async () => {
+    const p = await page({ data, film: made() }); await settle(); p.ACT.save(); assert.equal(kinds(p).k, "still");
+    await btn(p, "This card").onclick(); await tick(); assert.deepEqual(p.doc.saved, ["ai-recap-2025-01-total.png"]);
+    p.ACT.save(); kinds(p).children[0].onclick(); await btn(p, `All ${n(p)}`).onclick(); assert.equal(p.doc.saved.length, 1 + n(p)); assert.ok(p.doc.saved.slice(1).every((f) => /^ai-recap-2025-\d\d-[a-z]+\.mp4$/.test(f)));
+  });
+
+  test("phone: made on the first tap, shared on the second, one file each time; a cancelled share window is no error", async () => {
+    const shared = []; let says = ""; const share = async (d) => { shared.push(d.files.map((f) => [f.name, f.type])); if (says) throw Object.assign(new Error(says), { name: says }); };
+    const p = await page({ data, phone: true, film: made(), share }); await settle(); await p.ACT.share();
+    assert.deepEqual(p.sheet.all().filter((b) => b.tagName === "button" && b.cls.has("pill")).map((b) => b.textContent), ["This card, moving", `All ${n(p)} in one video`, "This card, as a picture"]);
+    await btn(p, "This card, moving").onclick(); assert.equal(shared.length, 0, "the share window waits for a fresh tap");
+    says = "AbortError"; await btn(p, "Share").onclick(); assert.ok(p.sheet.open, "still there to try again"); assert.equal(p.doc.saved.length, 0); assert.equal(p.toast.cls.has("on"), false);
+    says = ""; await btn(p, "Share").onclick(); assert.equal(p.sheet.open, false);
+    await p.ACT.share(); await btn(p, `All ${n(p)} in one video`).onclick(); says = "DataError"; await btn(p, "Share").onclick(); assert.deepEqual(p.doc.saved, ["ai-recap-2025-all.mp4"], "any other failure saves it");
+    says = ""; await p.ACT.share(); await btn(p, "This card, as a picture").onclick(); await btn(p, "Share").onclick();
+    assert.ok(shared.every((f) => f.length === 1), "one file per share");
+    assert.deepEqual(shared.map((f) => f[0]), [["ai-recap-2025-01-total.mp4", "video/mp4"], ["ai-recap-2025-01-total.mp4", "video/mp4"], ["ai-recap-2025-all.mp4", "video/mp4"], ["ai-recap-2025-01-total.png", "image/png"]]);
+  });
+
+  test("closing the sheet while clips are made stops them: nothing saved, said or opened later, and a new start works", async () => {
+    let signal; const make = (_cards, o) => { signal = o.signal; return new Promise((_ok, no) => o.signal.addEventListener("abort", () => setTimeout(() => no(Object.assign(new Error("cancelled"), { name: "AbortError" }))))); };
+    const p = await page({ data, film: make }); await settle(); p.ACT.x(); p.sheet.querySelector("div.shapes").children[1].onclick();
+    const run = btn(p, "Make video").onclick(); await settle();
+    assert.ok(btn(p, "Video").disabled && btn(p, "Pictures").disabled, "a second start is impossible while it runs"); assert.ok(p.sheet.querySelector("div.shapes").children.every((b) => b.disabled));
+    p.sheet.querySelector("button.shut").onclick(); assert.ok(signal.aborted); await run; await tick();
+    assert.deepEqual([p.doc.saved, p.opened, p.toast.cls.has("on"), p.sheet.open], [[], [], false, false]);
+    const q = await page({ data, film: made() }); await settle(); q.ACT.x(); q.sheet.querySelector("div.shapes").children[1].onclick(); await btn(q, "Make video").onclick(); assert.deepEqual(q.doc.saved, ["ai-recap-2025-x-all.mp4"]);
+  });
+
+  test("a clip that fails turns the choice to pictures and says so in one sentence", async () => {
+    const p = await page({ data, film: async () => { throw new Error("EncodingError"); } }); await settle(); p.ACT.threads(); p.sheet.querySelector("div.shapes").children[1].onclick();
+    await btn(p, "Make video").onclick();
+    assert.equal(kinds(p).k, "still"); assert.match(p.toast.textContent, /Couldn't make the video/); assert.deepEqual(p.doc.saved, []); assert.ok(btn(p, "Open Threads") && !btn(p, "Open Threads").disabled);
+  });
+
+  test("no encoder, or less motion asked for: no choice and no clip, every flow as before", async () => {
+    for (const o of [{}, { film: made(), reduce: true }]) {
+      const p = await page({ data, ...o }); await settle(); p.ACT.threads(); assert.ok(kinds(p).hidden); assert.equal(btn(p, "Save as a video"), undefined);
+      p.sheet.querySelector("div.shapes").children[1].onclick(); assert.ok(kinds(p).hidden); assert.ok(btn(p, "Open Threads")); p.ACT.save(); assert.equal(kinds(p), null);
+      const shared = [], q = await page({ data, phone: true, share: async (d) => shared.push(d.files.length), ...o }); await settle(); await q.ACT.share(); assert.deepEqual(shared, [1], "one tap shares the picture"); assert.equal(q.sheet.open, false);
+    }
+  });
+
+  test("music: one switch, on by default, only for the joined film; turned off the film is made without it, and the choice holds while the page is open", async () => {
+    const make = made(), p = await page({ data, film: make, phone: true, share: async () => {} }); await settle(); p.ACT.x();
+    const sw = () => p.sheet.querySelector("button.tune");
+    assert.ok(sw().hidden, "not for one card"); p.sheet.querySelector("div.shapes").children[1].onclick(); assert.equal(sw().hidden, false); assert.equal(sw().attrs["aria-pressed"], "true"); assert.equal(sw().kids.at(-1).textContent, "Music");
+    kinds(p).children[1].onclick(); assert.ok(sw().hidden, "not for the collage picture"); kinds(p).children[0].onclick(); assert.equal(sw().hidden, false);
+    await btn(p, "Make video").onclick(); assert.equal(make.calls[0].music, true, "on by default");
+    p.ACT.x(); p.sheet.querySelector("div.shapes").children[1].onclick(); sw().onclick(); assert.equal(sw().attrs["aria-pressed"], "false"); await btn(p, "Make video").onclick(); assert.equal(make.calls[1].music, false);
+    p.ACT.threads(); p.sheet.querySelector("div.shapes").children[1].onclick(); assert.ok(sw().hidden, "Threads gets one clip per card, without music");
+    await p.ACT.share(); const group = p.sheet.querySelector("div.with"); assert.ok(group, "the switch shares a frame with all in one");
+    assert.deepEqual(group.children.map((b) => b.textContent || b.kids.at(-1).textContent), [`All ${n(p)} in one video`, "Music"]); assert.equal(sw().attrs["aria-pressed"], "false", "still off"); assert.equal(sw().attrs["aria-label"], `Music (All ${n(p)} in one video)`);
+    sw().onclick(); await btn(p, `All ${n(p)} in one video`).onclick(); assert.equal(make.calls.at(-1).music, true); assert.equal(make.calls.at(-1).film, true);
+    p.ACT.save(); assert.equal(sw(), null);
+  });
+
+  test("where the music cannot be made the switch never shows and the film is made silent", async () => {
+    const make = made(), p = await page({ data, film: make, tunes: false, phone: true, share: async () => {} }); await settle(); p.ACT.x(); p.sheet.querySelector("div.shapes").children[1].onclick();
+    assert.ok(p.sheet.querySelector("button.tune").hidden); await btn(p, "Make video").onclick(); assert.equal(make.calls[0].music, false);
+    await p.ACT.share(); assert.ok(p.sheet.querySelector("button.tune").hidden); assert.equal(p.sheet.querySelector("div.with"), null, "no frame for a switch that is not there");
   });
 });

@@ -81,7 +81,7 @@ Only if they ask for it, or offered at once when only Cursor was found. Cursor a
 
 `recap.html` is a plain file with no server, so the buttons work in any browser. To show the recap again later, open `~/ai-recap-<year>/recap.html`.
 
-- **X, Threads**: show the picture first, then open the composer with the text, plus the page link if the page is public. Neither accepts a picture by address, so the person pastes it. One card is copied. For all cards, X gets one picture with every card on it (a post holds 4 photos); Threads gets numbered picture files to pick together (a post holds 20).
+- **X, Threads**: show the picture first, then open the composer with the text, plus the page link if the page is public. Neither accepts a picture by address, so the person pastes it. One card is copied. For all cards, X gets one video joining every card, with music, or one picture with every card on it (a post holds 4 photos); Threads gets numbered clips or picture files to pick together (a post holds 20). Videos are saved as files, never copied.
 - **Instagram**: has no address that opens a post. Saves feed (3:4) or story (9:16) pictures, this card or all, and copies the caption.
 - **Save**: this card or all of them.
 - **Globe**: copies a link that shows their cards to anyone. No account, no sign-in, no upload: the numbers travel inside the link, after the `#`, which browsers do not send to the server. Cards from their conversations are left out. A link cannot be taken back once shared.
