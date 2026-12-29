@@ -1,4 +1,4 @@
-<!-- README translation source: README.md sha256=09cecf04f8a88cf7f5f5acbe8f26ce0f8413e0ace9ead5b67c74f4fd6f9ddf5b -->
+<!-- README translation source: README.md sha256=06ab206dc3eb5a04401af148a7019dd0ed42b2c6283a5ca8ca2654b4c4e4748d -->
 # ai-recap
 
 <p>
@@ -64,7 +64,7 @@ Si tus registros no dan para una tarjeta, esa tarjeta no aparece.
 
 | Botón | Qué hace |
 |---|---|
-| **X, Threads** | Copia la imagen y abre una publicación con el texto ya escrito. Pega la imagen y publica. Con todas las tarjetas, X recibe una sola imagen con todas ellas; Threads guarda imágenes numeradas para que las elijas juntas. |
+| **X, Threads** | Copia la imagen y abre una publicación con el texto ya escrito. Pega la imagen (en el móvil, mantén pulsado el cuadro de texto y toca Pegar) y publica. Con todas las tarjetas, X recibe una sola imagen con todas ellas; Threads guarda imágenes numeradas para que las elijas juntas. |
 | **Instagram** | Guarda las imágenes en tamaño de feed o de historia y copia el texto. |
 | **Guardar** | Guarda esta tarjeta o todas. |
 | **Globo** | Copia un enlace con el que cualquiera puede ver tus tarjetas. Sin cuenta, sin iniciar sesión y sin subir nada. |
@@ -73,22 +73,25 @@ La dirección de este repositorio aparece pequeña y tenue al pie del recibo, nu
 
 Si el navegador rechaza el portapapeles, las imágenes se guardan y los enlaces aparecen en un cuadro de texto para copiarlos a mano. Los enlaces son cortos, de menos de 500 caracteres, y los enlaces antiguos siguen abriéndose.
 
-En el enlace de un amigo, pulsa **VS** para copiar su código y pégalo en tu propio resumen: saldrá un recibo con el duelo.
+En el enlace de un amigo, pulsa **VS** para copiar su código y pégalo en tu propio resumen: saldrá un recibo con el duelo. Un código de duelo de esta versión necesita un resumen hecho también con esta versión.
 
 ## Qué cuenta
 
-- **Solo los registros de este ordenador:** Pi, Claude Code, Codex, Antigravity, Kiro (una estimación), Gemini CLI, Qwen Code, Kimi, Amp, Droid, GitHub Copilot CLI, Grok Build, OpenClaw, Cline, Roo Code, Codebuff, OpenCode, Kilo, Goose, Hermes Agent y ZCode. Los agentes borran los registros antiguos, así que pueden faltar los primeros meses. Claude Code borra las transcripciones a los 30 días por defecto; los días anteriores salen de su propio resumen diario, con los tokens de caché repartidos por estimación.
+- **Solo los registros de este ordenador:** Pi, Claude Code, Codex, Antigravity, Kiro (una estimación), Gemini CLI, Qwen Code, Kimi, Amp, Droid, GitHub Copilot CLI, Grok Build, OpenClaw, Cline, Roo Code, Codebuff, OpenCode, Kilo, Goose, Hermes Agent y ZCode. Los agentes borran los registros antiguos, así que pueden faltar los primeros meses. Claude Code borra las transcripciones a los 30 días por defecto; los días anteriores salen de su propio resumen diario, con los tokens de caché repartidos por estimación. También se encuentran las carpetas de registros movidas con `CLAUDE_CONFIG_DIR`, `CODEX_HOME` o `PI_CODING_AGENT_DIR`. Claude Code con modelos de otras empresas, o con nombres de modelo de Bedrock o Vertex, también se cuenta.
 - **Probado con registros reales:** Pi, Claude Code, Codex, Antigravity, Kiro, CSV de Cursor y Grok Build. Los demás se basan en formatos publicados y se probaron con registros inventados. Si un número te parece mal, abre un issue.
+- **Reconocidos pero no contados:** Aider, Continue, Zed, Windsurf, Junie, Augment, Trae y Warp. Los registros que un Node antiguo no puede leer se nombran como no contados.
 - **Cursor y Grok Bot** no guardan el uso en tu ordenador. Pide a tu agente que añada Cursor y te dirá qué CSV descargar.
 - **Los tokens** incluyen las lecturas de caché, que a menudo superan el 90 % del total.
-- **El código** son tus propios commits de este año, sin archivos lock ni archivos generados.
-- **El precio de API** es una estimación, no lo que pagaste. Los precios vienen de [models.dev](https://models.dev) (a 2026-12-28) y algunos de la página de precios de Anthropic; para Pi se usan los costes que el propio Pi registró. Los prompts largos que superan el límite de un modelo reciben el precio más alto. Las escrituras de caché de una hora y de 12 horas no se cobran más caras, así que la cifra puede quedar algo baja. La tarjeta aparece cuando los precios cubren el 60 % de los tokens.
+- **Modelos:** solo se nombran modelos públicos conocidos. Cualquier otro nombre, como el de un modelo propio de una empresa, queda oculto; sus tokens sí se cuentan.
+- **El código** son tus propios commits de este año, sin archivos lock ni archivos generados. Para repositorios fuera de tu carpeta personal, díselo a tu agente (`--root <carpeta>`).
+- **Año:** un año entero. En enero es el año pasado, salvo que no tenga nada.
+- **El precio de API** es una estimación, no lo que pagaste. Los precios vienen de [models.dev](https://models.dev) (a 2026-12-28) y algunos de la página de precios de Anthropic; para Pi se usan los costes que el propio Pi registró. Los prompts largos que superan el límite de un modelo reciben el precio más alto. Las escrituras de caché de una hora y de 12 horas no se cobran más caras, así que la cifra puede quedar algo baja. La tarjeta aparece solo cuando al menos el 60 % de los tokens tiene precio.
 - **En qué trabajaste y lo que más dijiste** solo leen las conversaciones de Pi, Claude Code y Codex.
 
 ## Privacidad
 
 - El recuento se hace en tu ordenador. No se recogen datos de uso y no tenemos ningún servidor.
-- Tus conversaciones solo se analizan si dices que sí. En ese caso, lo que escribiste se envía al modelo que ya usa tu agente. Antes se quitan los enlaces, los números y los mensajes sobre contraseñas y otros secretos, pero pueden quedar nombres escritos con palabras corrientes.
+- Tus conversaciones solo se analizan si dices que sí. En ese caso, lo que escribiste se envía al modelo que ya usa tu agente. Antes se quitan los enlaces, los números, las direcciones postales, los mensajes sobre contraseñas y otros secretos y los nombres coreanos con tratamiento (님, 씨), pero pueden quedar otros nombres. Lo que tu agente leyó queda en su propio historial de sesiones.
 - Las tarjetas nunca muestran prompts, rutas de archivos, nombres de repositorios ni nombres de cuentas. Si aceptas el análisis, muestran tipos de trabajo, respuestas habituales como «continúa» y cantidades.
 - El enlace para compartir lleva los números de tus tarjetas después del `#`, una parte que el navegador no envía al servidor. Quien tenga el enlace puede verlos, y un enlace ya compartido no se puede retirar. Las tarjetas sacadas de tus conversaciones no se incluyen.
 
@@ -104,7 +107,7 @@ pi update git:github.com/AgwaB/ai-recap
 pi remove git:github.com/AgwaB/ai-recap
 ```
 
-Tu resumen se queda en `~/ai-recap-<año>/`. Borra esa carpeta si también quieres eliminarlo.
+Tu resumen se queda en `~/ai-recap-<año>/` y solo tú puedes leerlo. Borra esa carpeta si también quieres eliminarlo.
 
 ## Conviene saber
 

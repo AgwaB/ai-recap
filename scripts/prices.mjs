@@ -11,12 +11,15 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 // The same model under the names agents log: "anthropic/claude-opus-4.5[1m]", "claude-opus-4-5-20251101" and "claude-opus-4-5" are one.
+// Bedrock's "us.anthropic.claude-opus-4-5-20251101-v1:0" (also "global." and "us-gov.") and Vertex's "claude-opus-4-5@20251101" too.
 // Only exact matches after this count. Matching by prefix would price "gpt-5" as "gpt-5-pro".
 export const normal = (id) =>
   String(id)
     .toLowerCase()
     .replace(/^.*\//, "")
     .replace(/(\[[^\]]*\])+$/, "")
+    .replace(/^(?:[a-z]{2,6}(?:-[a-z]+)?\.)?anthropic\./, "")
+    .replace(/-v\d+(:\d+)?$/, "")
     .replace(/(-\d{8}|-\d{4}-\d{2}-\d{2}|@\d{8}|-latest)$/, "")
     .replace(/(\d)\.(?=\d)/g, "$1-");
 

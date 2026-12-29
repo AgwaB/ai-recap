@@ -80,7 +80,7 @@ export function providerFromModel(model) {
 }
 
 const readJson = (f) => {
-  try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return undefined; }
+  try { return JSON.parse(fs.readFileSync(f, "utf8").replace(/^\uFEFF/, "")); } catch { return undefined; }
 };
 async function readLines(f, wanted = ["{"]) {
   const out = [];

@@ -94,9 +94,9 @@ for (const lang of ["en", "ko"]) {
 
 describe("cards: the numbers on the cards", () => {
   test("short() writes big numbers in English and Korean", () => {
-    assert.equal(loadCards("en").short(1234567890), "1.2B");
+    assert.equal(loadCards("en").short(1234567890), "1.23B");
     assert.equal(loadCards("en").short(999), "999");
-    assert.equal(loadCards("ko").short(1234567890), "12억");
+    assert.equal(loadCards("ko").short(1234567890), "12.3억");
   });
 });
 

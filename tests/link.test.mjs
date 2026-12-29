@@ -2,11 +2,13 @@
 // Every person here is made up from a seed; nothing comes from real logs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { buildNames } from "./helpers.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => fs.readFileSync(path.join(root, "assets", f), "utf8");
@@ -14,7 +16,7 @@ const VIEWER = "https://agwab.github.io/ai-recap/";
 
 // The card code needs a canvas only to measure text. This stand-in gives every letter a width from its font size, which is enough to compare markup.
 const canvas = { createElement: () => ({ getContext: () => ({ font: "", measureText(t) { const s = parseFloat(this.font) || 10; return { width: [...String(t)].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 1 : 0.56) * s, 0) }; } }) }) };
-const load = (lang) => new Function("document", "SITE", "LANG", "HOME", read("cards.js") + "\n" + read("link.js") + "\nreturn { CARDS, receipt, typeOf, lookOf, STR, SEQ, DAYS, PALS, b64, slim, KEYS, ok, pack, packNew, packOld, unpack, unpackNew }")(canvas, "", lang, "https://github.com/example/ai-recap");
+const load = (lang) => new Function("document", "SITE", "LANG", "HOME", read("cards.js") + "\n" + read("link.js") + "\nreturn { CARDS, receipt, typeOf, lookOf, STR, SEQ, DAYS, PALS, b64, slim, KEYS, ok, pack, packNew, packOld, unpack, unpackNew, plain }")(canvas, "", lang, "https://github.com/example/ai-recap");
 const K = { ko: load("ko"), en: load("en") };
 const L = K.en;
 
@@ -127,6 +129,44 @@ test("a new code opens as a link, a fragment and a bare code; bare codes are tol
   }
 });
 
+// Made with the published link.js (the first "#s=" release). It must keep opening as well.
+const PUB_CODE = "Dxkb-7_P8kAA_AFpv8A64eQyHRUkq2cghUMSgqAe4EWqBAfRIAz8AWkXFJXgJ00WoBNKYkPogIbAUBvcMFnoAM0biNAFA6YgeNjo4dZqE0tCSUk2BujrzWL7tPmde0rxYrjMoiZxJKao8HZUMulPU2X0eqyGCxlMIFCBDLZmXcjEr4ubo5N6jJgtJhoeyY0igDEebsHKI83YOUR5dhWj0A8TEY9vlANDvF8_dymLLNNRk5HiQJocLpg";
+const PUB_DATA = { ...OLD_DATA, who: "민준 Zoë", plat: [...OLD_DATA.plat.slice(0, 3), ["Zephyr Agent", 12340000, "account"], OLD_DATA.plat[3]], mod: [["Opus 5.5", 4123000000], ["GPT-6.1 Sol", 2877000000], ["Nova 2 Ultra", 912300000]], map: "0000002413024130241302413024130241302413", mon: [[1, "Sonnet 4.5", 112300000], [2, "Opus 5.5", 512300000], [3, "Opus 5.5", 1912000000], [4, "GPT-6.1 Sol", 812300000]] };
+
+test("a published #s= code still opens", async () => {
+  for (const t of [PUB_CODE, `#s=${PUB_CODE}`, `${VIEWER}#s=${PUB_CODE}`]) assert.deepEqual(await L.unpack(t), PUB_DATA);
+});
+
+test("a link with something glued after the code, or percent-encoded, still opens; a wrong one still does not", async () => {
+  const d = person(42, "typical"), want = only(L.slim(d)), s = VIEWER + (await L.pack(d)), r = `${VIEWER}#r=${OLD_CODE}`, code = s.split("#s=")[1];
+  for (const tail of [".", ",", ")", "]", '"', "'", "\u201d", "\u2019", "!", "?", " and more", "&utm_source=chat&utm_medium=x", "?igsh=MWQ1ZGUxMzBkMA==", "%22", "%2C", "%E2%80%9D"]) {
+    assert.deepEqual(await L.unpack(s + tail), want, `new + ${tail}`);
+    assert.deepEqual(await L.unpack(r + tail), OLD_DATA, `old + ${tail}`);
+    assert.deepEqual(await L.unpack(`(${s}${tail}`), want, `in brackets + ${tail}`);
+  }
+  for (const t of [`${VIEWER}#s%3D${code}`, `${VIEWER}%23s%3D${code}`, `${VIEWER}%23s=${code}.`, `#s%3d${code}`, `${VIEWER}#${encodeURIComponent("s=" + code + ".")}`]) assert.deepEqual(await L.unpack(t), want, t.slice(0, 50));
+  assert.deepEqual(await L.unpack(`${VIEWER}#r%3D${OLD_CODE}`), OLD_DATA);
+  assert.deepEqual(await L.unpack(`${PUB_CODE}.`), PUB_DATA, "a bare code with a full stop");
+  for (const bad of [s.slice(0, -6), s.slice(0, -6) + ".", `${VIEWER}#s=`, `${VIEWER}#s=.`, `${VIEWER}#s=%ZZ${code}`, s.replace(code.slice(20, 24), "!!!!"), "%", "%E0%A4%A", `${VIEWER}#r=${OLD_CODE.slice(0, 200)}.`]) assert.equal(await L.unpack(bad), null, bad.slice(0, 60));
+  assert.equal(L.plain("#s%3Dab%2Ecd%E2%80%9D%"), "#s=ab.cd%E2%80%9D%", "only ASCII is decoded; a stray % stays");
+});
+
+test("more than 30 platforms: the smallest join Other before packing, the total stays, and the link opens", async () => {
+  const d = person(11, "typical"), many = Array.from({ length: 40 }, (_, i) => [i < 3 ? ["Claude", "Codex", "Cursor"][i] : `Agent ${i}`, (40 - i) * 1e6 + 7, i % 7 ? "log" : "account"]);
+  many.splice(5, 0, ["Other", 3e6, "log"]);
+  d.plat = many;
+  const frag = await L.pack(d), back = await L.unpack(frag);
+  assert.ok(frag.startsWith("#s="), "still the short format");
+  assert.equal(back.plat.length, 30);
+  assert.deepEqual(back.plat.slice(0, 29).map((p) => p[0]), many.filter((p) => p[0] !== "Other").slice(0, 29).map((p) => p[0]), "the 29 largest keep their place");
+  assert.equal(back.plat[29][0], "Other");
+  assert.equal(back.plat[29][1], L.slim({ ...d, plat: [["Other", many.filter((p, i) => i >= 30 || p[0] === "Other").reduce((a, p) => a + p[1], 0), "est"]] }).plat[0][1]);
+  assert.equal(back.plat[29][2], "est", "mixed sources are an estimate");
+  assert.equal(back.tok, d.tok);
+  const thirty = { ...d, plat: many.slice(0, 30) };
+  assert.deepEqual((await L.unpack(await L.pack(thirty))).plat.map((p) => p[0]), thirty.plat.map((p) => p[0]), "30 are kept as they are");
+});
+
 test("conversation cards and lang never go into a link", async () => {
   const d = { ...person(3, "worst"), lang: "ko", hab: { n: 999, say: [["SECRET-PHRASE-ONE", 50], ["two", 20], ["three", 10]], yes: 5 }, topic: { all: true, t: [["SECRET-TOPIC", 60], ["b", 20], ["c", 10]] } };
   for (const frag of [await L.pack(d), `#r=${await L.packOld(d)}`]) {
@@ -206,8 +246,11 @@ test("the link's name lists hold build.mjs platform names and the model names ni
   const PLATFORM = new Function(`${build.match(/const PLATFORM = \{[^;]*\};/)[0]} return PLATFORM;`)();
   const plats = list("PLATS"), models = list("MODELS");
   assert.deepEqual([...new Set(plats)].sort(), [...new Set([...Object.values(PLATFORM), "Other"])].sort());
-  const nice = new Function(`${build.match(/const clean = [^\n]*/)[0]}\n${build.match(/const nice = [^\n]*/)[0]} return nice;`)();
-  const priced = new Set(Object.keys(JSON.parse(read("prices.json")).models).map(nice));
-  for (const m of models) assert.ok(m === "?" || priced.has(m), `${m} is not a nice() name of a priced model`);
+  const { nice } = buildNames();
+  const priced = new Set(Object.keys(JSON.parse(read("prices.json")).models).map((m) => nice(m)));
+  // The first release's 102 names stay as they were, in their places; what came later is a nice() name of a priced model.
+  assert.equal(crypto.createHash("sha1").update(JSON.stringify(models.slice(0, 102))).digest("hex"), "1788f440f94de1aff6948c5406972ec51afd24c3");
+  for (const m of models.slice(102)) assert.ok(priced.has(m), `${m} is not a nice() name of a priced model`);
+  assert.ok(models.length <= 127, "a place must still fit in 7 bits");
   assert.equal(new Set(models).size, models.length);
 });

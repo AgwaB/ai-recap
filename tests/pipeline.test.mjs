@@ -55,7 +55,7 @@ describe("recap.mjs on synthetic logs", () => {
     assert.equal(path.dirname(out.folder), sb.home);
     assert.equal(out.year, 2025);
     assert.equal(out.opened, undefined);
-    assert.ok(out.notOpened.endsWith(path.join(dir, "recap.html")), out.notOpened);
+    assert.ok(out.notOpened.endsWith(path.join("~", path.relative(sb.home, dir), "recap.html")), out.notOpened); // home is written as ~
     assert.ok(fs.existsSync(path.join(dir, "recap.html")));
   });
 
@@ -78,7 +78,7 @@ describe("recap.mjs on synthetic logs", () => {
     assert.deepEqual(plat, { Codex: 2750, Kimi: 485, Claude: 287 });
     assert.deepEqual(json.plat.map((p) => p[0]), ["Codex", "Kimi", "Claude"]);
     assert.deepEqual(out.platforms.map((p) => p[1]), [2750, 485, 287]);
-    assert.equal(out.total, "3.5K");
+    assert.equal(out.total, "3.52K");
   });
 
   test("counts days, streak and the peak day", () => {
@@ -174,7 +174,7 @@ describe("recap.mjs opens recap.html with the system's opener", { skip: process.
     assert.equal(r.status, 0, r.stderr);
     const o = JSON.parse(r.stdout);
     assert.equal(o.opened, undefined);
-    assert.ok(o.notOpened.includes(path.join(folder(), "recap.html")), o.notOpened);
+    assert.ok(o.notOpened.includes(path.join("~", path.relative(sb.home, folder()), "recap.html")), o.notOpened);
   });
 });
 

@@ -20,7 +20,7 @@ function temp(t) {
 }
 
 function run(dir, script, args) {
-  const env = { ...process.env, HOME: dir, USERPROFILE: dir, TZ: "UTC" };
+  const env = { ...process.env, HOME: dir, USERPROFILE: dir, TZ: "UTC", CLAUDE_CONFIG_DIR: "", CODEX_HOME: "", PI_CODING_AGENT_DIR: "", PI_CODING_AGENT_SESSION_DIR: "" };
   const r = spawnSync(process.execPath, [path.join(scripts, script), ...args], { env, encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);
   return r.stdout;

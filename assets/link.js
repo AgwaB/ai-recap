@@ -1,7 +1,7 @@
 // The whole recap fits in a link. What came from conversations (hab, topic) and lang never go in.
 // New links: "#s=" + base64url of a small bit-packed binary. Old links: "#r=" + base64url of deflated JSON, still read.
 // A plain script without imports: the page, render.mjs --vs and the tests all run this same file.
-const { b64, four, slim, KEYS, ok, pack, packNew, packOld, unpack, unpackNew } = (() => {
+const { b64, four, slim, KEYS, ok, pack, packNew, packOld, unpack, unpackNew, plain } = (() => {
   const b64 = {
     enc: (a) => { let t = ""; for (let i = 0; i < a.length; i += 8192) t += String.fromCharCode(...a.subarray(i, i + 8192)); return btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); },
     dec: (t) => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)),
@@ -10,14 +10,20 @@ const { b64, four, slim, KEYS, ok, pack, packNew, packOld, unpack, unpackNew } =
 
   // Four digits are plenty for the drawings. Printed counts (tok, calls, git, streak, peak, holiday, full) stay exact.
   const four = (n) => +Number(n).toPrecision(4);
-  const slim = ({ hab, topic, lang, ...d }) => ({ ...d, out: four(d.out), plat: d.plat.map(([n, v, b]) => [n, four(v), b]), mod: d.mod.map(([n, v]) => [n, four(v)]), win: d.win.map(([k, v, h]) => [k, four(v), h]), mon: d.mon.map(([m, n, v]) => [m, n, four(v)]) });
+  // A link holds 30 platforms. With more, the smallest ones and "Other" become one "Other", so the total stays the same.
+  const fold = (p) => {
+    if (!Array.isArray(p) || p.length <= 30) return p;
+    const keep = new Set(p.filter((x) => x[0] !== "Other").sort((a, b) => b[1] - a[1]).slice(0, 29)), rest = p.filter((x) => !keep.has(x));
+    return [...p.filter((x) => keep.has(x)), ["Other", rest.reduce((a, x) => a + x[1], 0), rest.every((x) => x[2] === rest[0][2]) ? rest[0][2] : "est"]];
+  };
+  const slim = ({ hab, topic, lang, ...d }) => ({ ...d, out: four(d.out), plat: fold(d.plat).map(([n, v, b]) => [n, four(v), b]), mod: d.mod.map(([n, v]) => [n, four(v)]), win: d.win.map(([k, v, h]) => [k, four(v), h]), mon: d.mon.map(([m, n, v]) => [m, n, four(v)]) });
 
   // Codes come from strangers: every field is checked, and nothing unknown is kept.
   const HOLIDAYS = ["newyear", "seollal", "valentine", "pi", "fools", "children", "chuseok", "halloween", "thanks", "xmas", "eve"];
   const days = () => (typeof DAYS !== "undefined" ? DAYS : HOLIDAYS); // cards.js has the list when it is loaded
   const isN = (...a) => a.every((x) => typeof x === "number" && Number.isFinite(x) && x >= 0 && x < 1e18), isS = (x, n = 60) => typeof x === "string" && x.length <= n && !/[\u0000-\u001f\u007f]|\p{Cs}/u.test(x), isDay = (x) => /^\d\d-\d\d$/.test(x), list = (a, n, f) => Array.isArray(a) && a.length <= n && a.every((x) => Array.isArray(x) && f(x));
   // Names hold no control characters or lone surrogates (pictures could not be saved). A year known only from day summaries has no calls and no hours.
-  const ok = (d) => !!d && d.v === 1 && Number.isInteger(d.y) && d.y > 2000 && d.y < 2200 && isS(d.who, 40) && isN(d.tok, d.out, d.hit, d.calls, d.nm, d.we, d.streak, d.act, d.cov) && d.hit <= 1 && d.we <= 1 && Array.isArray(d.hr) && d.hr.length === 24 && isN(...d.hr) && (d.hr.some((x) => x > 0) || d.calls === 0) && list(d.mod, 5, ([n, v]) => isS(n) && isN(v)) && d.mod.length > 0 && list(d.plat, 30, ([n, v, b]) => isS(n) && isN(v) && isS(b)) && Array.isArray(d.miss) && d.miss.length <= 20 && d.miss.every((x) => isS(x)) && list(d.win, 11, ([k, v, h]) => isDay(k) && isN(v, h)) && d.win.some((x) => x[1] > 0) && Array.isArray(d.peak) && isDay(d.peak[0]) && isN(d.peak[1]) && (!d.day || (Array.isArray(d.day) && days().includes(d.day[0]) && isDay(d.day[1]) && isN(d.day[2]))) && (!d.wd || (Array.isArray(d.wd) && d.wd.length === 7 && isN(...d.wd))) && typeof d.map === "string" && /^[0-4]{1,366}$/.test(d.map) && (!d.full || (isDay(d.full[0]) && isN(d.full[1]))) && list(d.mon, 12, ([m, n, v]) => Number.isInteger(m) && m > 0 && m < 13 && isS(n) && isN(v)) && (!d.git || (Array.isArray(d.git) && d.git.length === 4 && isN(...d.git))) && (!d.usd || isN(d.usd));
+  const ok = (d) => !!d && d.v === 1 && Number.isInteger(d.y) && d.y > 2000 && d.y < 2200 && isS(d.who, 40) && isN(d.tok, d.out, d.hit, d.calls, d.nm, d.we, d.streak, d.act, d.cov) && d.hit <= 1 && d.we <= 1 && Array.isArray(d.hr) && d.hr.length === 24 && isN(...d.hr) && (d.hr.some((x) => x > 0) || d.calls === 0) && list(d.mod, 5, ([n, v]) => isS(n) && isN(v)) && list(d.plat, 30, ([n, v, b]) => isS(n) && isN(v) && isS(b)) && Array.isArray(d.miss) && d.miss.length <= 20 && d.miss.every((x) => isS(x)) && list(d.win, 11, ([k, v, h]) => isDay(k) && isN(v, h)) && d.win.some((x) => x[1] > 0) && Array.isArray(d.peak) && isDay(d.peak[0]) && isN(d.peak[1]) && (!d.day || (Array.isArray(d.day) && days().includes(d.day[0]) && isDay(d.day[1]) && isN(d.day[2]))) && (!d.wd || (Array.isArray(d.wd) && d.wd.length === 7 && isN(...d.wd))) && typeof d.map === "string" && /^[0-4]{1,366}$/.test(d.map) && (!d.full || (isDay(d.full[0]) && isN(d.full[1]))) && list(d.mon, 12, ([m, n, v]) => Number.isInteger(m) && m > 0 && m < 13 && isS(n) && isN(v)) && (!d.git || (Array.isArray(d.git) && d.git.length === 4 && isN(...d.git))) && (!d.usd || isN(d.usd));
   const KEYS = ["v", "y", "who", "tok", "out", "hit", "calls", "plat", "miss", "mod", "nm", "win", "peak", "day", "wd", "hr", "we", "streak", "act", "map", "full", "mon", "git", "usd", "cov"];
   const keep = (d) => (ok(d) ? Object.fromEntries(KEYS.map((k) => [k, d[k]])) : null);
 
@@ -34,13 +40,15 @@ const { b64, four, slim, KEYS, ok, pack, packNew, packOld, unpack, unpackNew } =
   // never reorder or remove entries, add new ones at the end. Anything not in a list is spelled out, so an unknown platform or model still travels.
   // Platform names exactly as build.mjs PLATFORM writes them, plus "Other"; most likely first.
   const PLATS = ["Claude", "Codex", "Cursor", "Gemini", "Antigravity", "GitHub Copilot", "OpenAI", "Kiro", "Other", "Grok", "OpenCode", "Kimi", "Qwen", "Alibaba", "Z.ai", "Amp", "Droid", "Cline", "Roo Code", "Kilo", "OpenRouter", "Grok Bot", "Codebuff", "Goose", "Hermes", "OpenClaw", "ZCode", "DeepSeek", "Mistral", "MiniMax", "Bedrock", "Nous"];
-  // Current models as build.mjs nice() names them, from assets/prices.json; most likely first.
+  // Current models as build.mjs nice() names them, from assets/prices.json; most likely first. Later entries are the makers' own spellings that nice() gives now;
+  // the older spellings stay so old links open. At most 127 entries: a place must fit in 7 bits, as in the first links.
   const MODELS = ["Opus 5.5", "Opus 5.6", "Sonnet 5.5", "Sonnet 5.6", "Haiku 5.5", "Fable 5.2", "Fable 5.1", "Fable 5", "Mythos 5.2", "Mythos 5.1", "Mythos 5", "Opus 5", "Sonnet 5", "Opus 4.8", "Opus 4.7", "Opus 4.6", "Opus 4.5", "Sonnet 4.6", "Sonnet 4.5", "Haiku 4.5", "Opus 4.1", "Opus 4", "Sonnet 4",
     "GPT-6.1 Sol", "GPT-6 Astra", "GPT-6.2 Sol", "GPT-6.3 Astra", "GPT-6.2 Astra", "GPT-6.1 Terra", "GPT-6 Luna", "GPT-6 Sol", "GPT-5.6 Sol", "GPT-5.6 Terra", "GPT-5.6 Luna", "GPT-5.6", "GPT-5.5", "GPT-5.5 Pro", "GPT-5.4", "GPT-5.4 Mini", "GPT-5.4 Nano", "GPT-5.4 Pro", "GPT-5.3 Codex", "GPT-5.2", "GPT-5.2 Pro", "GPT-5.1", "GPT-4.1", "GPT-4.1 Mini", "GPT-4o", "GPT-4o Mini",
     "gemini-4 Neon", "gemini-4 Carbon", "gemini-4 Hydrogen", "gemini-4 Argon", "gemini-3.8 Flash", "gemini-3.7 Flash", "gemini-3.6 Flash", "gemini-3.5 Flash", "gemini-3.5 Flash Lite", "gemini-3.1 Pro Preview", "gemini-3.1 Flash Lite", "gemini-3 Flash Preview", "gemini-2.5 Pro", "gemini-2.5 Flash", "gemini-2.5 Flash Lite", "gemini Pro Latest", "gemini Flash Latest",
     "grok-4.7", "grok-4.6", "grok-4.5", "grok-4.3", "kimi K3.1 Pro", "kimi K3", "kimi K2.7 Code", "kimi K2.6",
     "qwen3.8 Max", "qwen3.8 Flash", "qwen3.7 Max", "qwen3.7 Plus", "qwen3.7 Flash", "qwen4 Max", "qwen3.6 Plus", "qwen3.6 Flash", "qwen3.5 Plus", "qwen3.5 Flash", "qwen3 Coder Flash", "qwen Max", "qwen Plus", "qwen Flash",
-    "glm-5.4", "glm-5.3", "glm-5.2", "glm-5.1", "glm-5", "glm-5 Turbo", "glm-4.7", "glm-4.6", "glm-4.5", "glm-4.5 Air", "deepseek V4 Pro", "deepseek V4 Flash", "deepseek Flash", "?"];
+    "glm-5.4", "glm-5.3", "glm-5.2", "glm-5.1", "glm-5", "glm-5 Turbo", "glm-4.7", "glm-4.6", "glm-4.5", "glm-4.5 Air", "deepseek V4 Pro", "deepseek V4 Flash", "deepseek Flash", "?",
+    "Gemini 4 Neon", "Gemini 4 Carbon", "Gemini 4 Hydrogen", "Gemini 4 Argon", "Gemini 3.8 Flash", "Gemini 3.7 Flash", "Gemini 3.6 Flash", "Gemini 3.5 Flash", "Gemini 3.1 Pro Preview", "Gemini 2.5 Pro", "Gemini 2.5 Flash", "Grok 4.20", "Grok 4.7", "Kimi K3", "Kimi K3.1 Pro", "Kimi K2.6", "Qwen3.8 Max", "Qwen3 Coder Flash", "GLM-5.2", "GLM-5.4", "GLM-4.7", "DeepSeek V4 Pro", "DeepSeek V4 Flash", "MiniMax M4", "Mistral Large"];
   const BASES = ["log", "est", "account"];
   // 63 letters in 6 bits each; anything else is the 64th code followed by its 16-bit UTF-16 unit.
   const CHARS = " .-0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPRSTUVWXY";
@@ -233,8 +241,10 @@ const { b64, four, slim, KEYS, ok, pack, packNew, packOld, unpack, unpackNew } =
     for (const [n, v, b] of d.plat) { plat.e(w, n); num.e(w, v); basis.e(w, b); }
     need(Array.isArray(d.miss) && d.miss.length <= 20); w.put(d.miss.length, 5);
     for (const n of d.miss) plat.e(w, n);
-    need(Array.isArray(d.mod) && d.mod.length >= 1 && d.mod.length <= 5); w.put(d.mod.length, 3);
-    for (const [n, v] of d.mod) { model.e(w, n); num.e(w, v); }
+    // The released format holds one to five models. A year without a model it may name sends "?" with 0, which reads back as no model.
+    const mods = Array.isArray(d.mod) && !d.mod.length ? [["?", 0]] : d.mod;
+    need(Array.isArray(mods) && mods.length >= 1 && mods.length <= 5); w.put(mods.length, 3);
+    for (const [n, v] of mods) { model.e(w, n); num.e(w, v); }
     small.e(w, d.nm);
     need(Array.isArray(d.win) && d.win.length <= 11); w.put(d.win.length, 4);
     d.win.forEach(([k, v, h], i) => { if (i && k === nextDay(d.win[i - 1][0])) w.put(1, 1); else { if (i) w.put(0, 1); date.e(w, k); } num.e(w, v); need(h === 0 || h === 1); w.put(h, 1); });
@@ -267,7 +277,7 @@ const { b64, four, slim, KEYS, ok, pack, packNew, packOld, unpack, unpackNew } =
     const nmiss = r.get(5); if (nmiss > 20) throw new Error("miss");
     d.miss = many(nmiss, () => plat.d(r));
     const nmod = r.get(3); if (nmod < 1 || nmod > 5) throw new Error("mod");
-    d.mod = many(nmod, () => { const n = model.d(r); return [n, num.d(r)]; });
+    d.mod = many(nmod, () => { const n = model.d(r); return [n, num.d(r)]; }); if (nmod === 1 && d.mod[0][0] === "?" && !d.mod[0][1]) d.mod = [];
     d.nm = small.d(r);
     const nw = r.get(4); if (nw > 11) throw new Error("win");
     d.win = [];
@@ -297,14 +307,17 @@ const { b64, four, slim, KEYS, ok, pack, packNew, packOld, unpack, unpackNew } =
   const packNew = (d) => { try { const s = slim(d), code = b64.enc(write(s)), back = unpackNew(code); return back && same(back, s) ? code : null; } catch { return null; } };
   // What goes after the address: "#s=..." when it fits, the old "#r=..." otherwise.
   const pack = async (d) => { const c = packNew(d); return c ? `#s=${c}` : `#r=${await packOld(d)}`; };
+  // Links come back percent-encoded ("#s%3D…", "%23s=…") from some apps; only the plain ASCII letters are decoded, so a stray % never throws.
+  const plain = (t) => String(t).replace(/%([2-7][0-9A-Fa-f])/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
   // A whole link, a "#s=" or "#r=" fragment, or a bare code of either kind. Null for anything that is not a valid recap; never throws.
+  // The code is the run of code letters after "#s=" or "#r=": a full stop, comma, bracket or quote from a chat, or "&utm_source=…" and "?igsh=…" an app glued on, ends it.
   const unpack = async (t) => {
     try {
-      const c = String(t).split(/#[rs]=/).pop().trim();
-      if (!/^[A-Za-z0-9_-]+$/.test(c) || c.length > MAX_OLD) return null;
+      const x = plain(t), at = [...x.matchAll(/#[rs]=([A-Za-z0-9_-]*)/g)].pop(), c = at ? at[1] : /^[A-Za-z0-9_-]*/.exec(x.trim())[0];
+      if (!c || c.length > MAX_OLD) return null;
       const bytes = b64.dec(c);
       return (bytes[0] & 7) === 7 ? unpackNew(c) : await unpackOld(bytes);
     } catch { return null; }
   };
-  return { b64, four, slim, KEYS, ok, pack, packNew, packOld, unpack, unpackNew };
+  return { b64, four, slim, KEYS, ok, pack, packNew, packOld, unpack, unpackNew, plain };
 })();

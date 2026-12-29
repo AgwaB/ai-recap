@@ -33,7 +33,7 @@ test("nice(): every way agents write a Claude model reads the same; other names 
     row("codex-cli", "f", "gpt-5.5", [60, 0, 0, 0], "openai-codex"),
     row("gemini", "g", "gemini-2.5-pro", [70, 0, 0, 0], "google"),
   ]);
-  assert.deepEqual(Object.fromEntries(d.mod), { "gemini-2.5 Pro": 70, "GPT-5.5": 60, "Sonnet 3.7": 50, "Sonnet 4.5": 10 });
+  assert.deepEqual(Object.fromEntries(d.mod), { "Gemini 2.5 Pro": 70, "GPT-5.5": 60, "Sonnet 3.7": 50, "Sonnet 4.5": 10 });
 });
 
 test("platform names for the providers the new agents log; unknown gateways stay Other", (t) => {

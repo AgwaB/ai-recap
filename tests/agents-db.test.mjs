@@ -5,6 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
+import { spawnSync } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import { AGENTS, toIso, provider } from "../scripts/agents-db.mjs";
 
@@ -379,4 +380,13 @@ test("openclaw store helper: read-only, closes its handle, tolerates a store wit
   assert.deepEqual(openclawStore(path.join(home, "missing.sqlite")), []);
   assert.equal(digest(f), before);
   fs.rmSync(f); // fails on Windows if a handle stayed open
+});
+
+test("no row is lost when memory is cleaned up while a database is read (Node 22 dropped the statement)", () => {
+  const home = newHome(), db = path.join(home, ".local", "share", "opencode", "opencode.db");
+  makeDb(db, "CREATE TABLE message (id TEXT PRIMARY KEY, session_id TEXT, data TEXT);", Array.from({ length: 40 }, (_, i) => ["INSERT INTO message VALUES (?, ?, ?)", `m${i}`, "s", v1(T1 + i * 1000, { input: 100 + i, output: 1, reasoning: 0, cache: { read: 0, write: 0 } })]));
+  // Every row is parsed as JSON, so a cleanup there falls between two rows.
+  const code = `const parse = JSON.parse; JSON.parse = (...a) => { globalThis.gc(); return parse(...a); }; const { AGENTS } = await import(${JSON.stringify(new URL("../scripts/agents-db.mjs", import.meta.url).href)}); let n = 0; for await (const r of AGENTS[0].read({ home: ${JSON.stringify(home)}, env: {}, platform: "linux" })) n++; console.log(n);`;
+  const r = spawnSync(process.execPath, ["--no-warnings", "--expose-gc", "--input-type=module", "-e", code], { encoding: "utf8" });
+  assert.equal(r.stdout.trim(), "40", r.stderr);
 });

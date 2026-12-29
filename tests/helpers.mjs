@@ -1,11 +1,13 @@
 // Shared by the tests: a throw-away home folder, a way to run the scripts inside it, and synthetic people for the cards.
 // Nothing here touches the real home folder. Every child process gets HOME and USERPROFILE of the temporary one.
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { createServer } from "node:http";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
+import { normal } from "../scripts/prices.mjs";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const script = (name) => path.join(ROOT, "scripts", name);
@@ -20,7 +22,7 @@ export function sandbox(homeName = "Zoë Müller") {
   const tmp = path.join(base, "tmp");
   for (const d of [home, tmp, path.join(home, "AppData", "Roaming"), path.join(home, "AppData", "Local"), path.join(home, ".config")]) fs.mkdirSync(d, { recursive: true });
   const env = { ...process.env };
-  for (const k of Object.keys(env)) if (/^(GIT_|GH_|GITHUB_|RECAP_|NODE_OPTIONS$|XDG_)/.test(k)) delete env[k];
+  for (const k of Object.keys(env)) if (/^(GIT_|GH_|GITHUB_|RECAP_|NODE_OPTIONS$|XDG_|CLAUDE_CONFIG_DIR$|CODEX_HOME$|PI_CODING_AGENT_DIR$|PI_CODING_AGENT_SESSION_DIR$|ANTHROPIC_|SSH_|WSL_|CLAUDE_CODE_REMOTE$|container$)/.test(k)) delete env[k];
   Object.assign(env, {
     HOME: home, USERPROFILE: home, APPDATA: path.join(home, "AppData", "Roaming"), LOCALAPPDATA: path.join(home, "AppData", "Local"), XDG_CONFIG_HOME: path.join(home, ".config"),
     TMPDIR: tmp, TEMP: tmp, TMP: tmp, TZ: "UTC", GIT_CONFIG_NOSYSTEM: "1", GIT_TERMINAL_PROMPT: "0",
@@ -40,6 +42,9 @@ export function node(sb, file, args = [], opt = {}) {
   if (r.error) throw r.error;
   return r;
 }
+
+// build.mjs's naming code on its own: nice(model, provider) and PLATFORM, with the same price list.
+export function buildNames() { const b = fs.readFileSync(script("build.mjs"), "utf8"), PRICED = new Set(Object.keys(JSON.parse(fs.readFileSync(asset("prices.json"), "utf8")).models).map(normal)); return new Function("normal", "PRICED", `${b.slice(b.indexOf("const PLATFORM"), b.indexOf("const seen = new Set()"))} return { nice, PLATFORM };`)(normal, PRICED); }
 
 export const gunzipText = (file) => zlib.gunzipSync(fs.readFileSync(file)).toString("utf8");
 
@@ -105,8 +110,7 @@ export function makePerson(seed, { lean = null, holiday = null, year = 2025, lan
   let streak = 0, run = 0; for (const c of map) { run = c === "0" ? 0 : run + 1; streak = Math.max(streak, run); }
   const nModels = lean === "loyal" ? 1 : int(1, 5), names = [...MODELS].sort(() => r() - 0.5).slice(0, nModels);
   const share = names.map((_, i) => (lean === "loyal" && i === 0 ? 1 : 1 / (i + 1)) * (0.5 + r())), ssum = share.reduce((a, b) => a + b, 0);
-  const mod = names.map((m, i) => [m, Math.round((share[i] / ssum) * tok * 0.9)]).sort((a, b) => b[1] - a[1]);
-  const nm = lean === "taster" ? 60 : lean === "loyal" ? 1 : int(1, 8);
+  const nm0 = lean === "taster" ? 60 : lean === "loyal" ? 1 : int(1, 8);
   const months = lean === "hopper" ? [1, 2, 3, 4, 5, 6, 7, 8] : [...Array(12).keys()].map((i) => i + 1).filter(() => r() < 0.7).concat(r() < 0.5 ? [6] : []);
   const mon = [...new Set(months.length ? months : [3])].sort((a, b) => a - b).map((m, i) => [m, lean === "hopper" ? MODELS[i % MODELS.length] : pickOf(names), Math.round(tok / 12 * (0.2 + r()))]);
   const git = lean === "tidy" ? [3, 40, 20000, 15000] : lean === "factory" ? [3, 40, 200000, 5000] : lean === "octopus" ? [80, 120, 6000, 1000] : r() < 0.5 ? null : [int(1, 30), int(1, 4000), int(10, 900000), int(0, 400000)];
@@ -117,14 +121,16 @@ export function makePerson(seed, { lean = null, holiday = null, year = 2025, lan
   const t0 = Date.UTC(year, +peakDate.slice(0, 2) - 1, +peakDate.slice(3));
   const win = Array.from({ length: 11 }, (_, i) => { const k = mmdd(t0 + (i - 6) * 864e5); return [k, Math.round((k === peakDate ? peakTok : peakTok * r() * 0.6) / 1e4), k === peakDate ? 1 : 0]; });
   const pl = [...PLATS].sort(() => r() - 0.5).slice(0, int(1, 4)).sort((a, b) => (a === "Other") - (b === "Other"));
-  const pshare = pl.map(() => 0.2 + r()), psum = pshare.reduce((a, b) => a + b, 0);
+  const pshare = pl.map(() => 0.2 + r()), psum = pshare.reduce((a, b) => a + b, 0), plat = pl.map((k, i) => [k, Math.round((pshare[i] / psum) * tok), k === "Kiro" ? "est" : "log"]);
+  // As build.mjs writes it: the models share the logged tokens (Kiro's estimate is no model), and nm is never below the list.
+  const logged = plat.reduce((a, [, v, b]) => a + (b === "log" ? v : 0), 0), mod = logged ? names.map((m, i) => [m, Math.round((share[i] / ssum) * logged)]).sort((a, b) => b[1] - a[1]) : [], nm = Math.max(nm0, mod.length);
   const wrote = lean === "author" ? 0.3 : 10 ** (-3 - r() * 1.6);
   const d = {
     v: 1, lang, y: year, who: r() < 0.3 ? pickOf(["Sam", "A&B <Test>", "민준", "Zoë \"Z\""]) : "",
     tok, out: Math.round(tok * wrote), hit: lean === "reader" ? 0.99 : +(0.4 + r() * 0.5).toFixed(3), calls,
-    plat: pl.map((k, i) => [k, Math.round((pshare[i] / psum) * tok), k === "Kiro" ? "est" : "log"]), miss: r() < 0.2 ? ["Cursor"] : [],
+    plat, miss: r() < 0.2 ? ["Cursor"] : [],
     mod: mod.slice(0, 5), nm, win, peak: [peakDate, peakTok], day, wd, hr, we, streak, act, map,
-    full: r() < 0.6 ? [mmdd(Date.UTC(year, int(0, 11), int(1, 28))), int(300, 1440)] : null, mon, git, usd, cov: usd ? +(0.6 + r() * 0.4).toFixed(2) : +(r() * 0.6).toFixed(2),
+    full: r() < 0.6 ? [mmdd(Date.UTC(year, int(0, 11), int(1, 28))), int(300, 1440)] : null, mon: mod.length ? mon : mon.map(([m, , v]) => [m, "Other", v]), git, usd, cov: usd ? +(0.6 + r() * 0.4).toFixed(2) : +(r() * 0.6).toFixed(2),
   };
   if (r() < 0.4) d.hab = { n: int(60, 9000), say: [["yes", int(10, 900)], ["continue", int(3, 200)], ["ok", int(2, 100)], ["go", 5], ["next", 4]].sort((a, b) => b[1] - a[1]), yes: int(0, 500) };
   if (r() < 0.4) d.topic = { all: r() < 0.5, t: TOPIC_KEYS.map((k) => [k, +(r() * 30).toFixed(1)]).sort((a, b) => b[1] - a[1]) };
@@ -133,7 +139,36 @@ export function makePerson(seed, { lean = null, holiday = null, year = 2025, lan
 
 // Loads assets/cards.js the way render.mjs does (as a function body with a stand-in for the browser), but exports more of it.
 export function loadCards(lang, site = "", home = "") {
-  const src = fs.readFileSync(asset("cards.js"), "utf8") + "\nreturn { CARDS, STR, NOUN, DAYS, typeOf, short, receipt, preview, versus, dayOf }";
+  const src = fs.readFileSync(asset("cards.js"), "utf8") + "\nreturn { CARDS, STR, NOUN, DAYS, typeOf, short, big, receipt, preview, versus, dayOf, PIC, PALS, con, mid, pop, moneyOf, cashRound, bestRun, lookOf }";
   const canvas = { getContext: () => ({ font: "", measureText(t) { return { width: String(t).length * parseFloat(this.font) * 0.55 }; } }) };
   return new Function("document", "SITE", "LANG", "HOME", src)({ createElement: () => canvas }, site, lang, home);
 }
+
+// ---- publish.mjs against a fake GitHub on this computer ----
+// A fake GitHub on this computer. It logs every request; `pages` is the answer to turning Pages on.
+export async function fakeGitHub(t, { pages = 201, taken = 0, create = null, drop = "", mine = [] } = {}) {
+  const log = [], repos = {}, json = (res, code, body) => { res.statusCode = code; res.setHeader("content-type", "application/json"); res.end(JSON.stringify(body)); };
+  for (let k = 1; k <= taken; k++) repos[k === 1 ? "my-ai-recap" : `my-ai-recap-${k}`] = { files: ["index.js"], description: "someone else's" };
+  for (const n of mine) repos[n] = { files: [".ai-recap", "index.html"], description: "My year with AI, on a receipt", pages: true };
+  const gh = createServer((q, res) => {
+    let body = ""; q.on("data", (b) => (body += b)); q.on("end", () => {
+      const u = q.url.split("?")[0], m = u.match(/^\/repos\/someone\/([^/]+)(\/.*)?$/), key = `${q.method} ${u}`; log.push(key);
+      if (drop && key.endsWith(drop)) return q.socket.destroy();
+      if (key === "GET /user") return json(res, 200, { login: "someone" });
+      if (key === "POST /user/repos") { if (create) return json(res, 403, { message: create }); const b = JSON.parse(body); repos[b.name] = { files: ["README.md"], description: b.description }; return json(res, 201, { name: b.name, default_branch: "main" }); }
+      if (!m || !repos[m[1]]) return json(res, 404, { message: "Not Found" });
+      const rest = m[2] ?? "", r = repos[m[1]];
+      if (q.method === "GET" && rest === "") return json(res, 200, { name: m[1], description: r.description, default_branch: "main" });
+      if (rest === "/contents/") return json(res, 200, r.files.map((name) => ({ name })));
+      if (rest === "/git/ref/heads/main") return json(res, 200, { object: { sha: "p1" } });
+      if (rest === "/pages") return q.method === "GET" ? json(res, r.pages ? 200 : 404, {}) : q.method === "POST" ? (pages < 300 && (r.pages = true), json(res, pages, pages < 300 ? {} : { message: "Your current plan does not support GitHub Pages for this repository." })) : json(res, r.pages ? 204 : 404, {});
+      if (rest === "/git/blobs") return json(res, 201, { sha: `b${log.length}` });
+      if (rest === "/git/commits/p1") return json(res, 200, { tree: { sha: "t0" } });
+      return json(res, 201, { sha: "x1" });
+    });
+  });
+  await new Promise((ok) => gh.listen(0, "127.0.0.1", ok)); t.after(() => gh.close());
+  return { log, repos, url: `http://127.0.0.1:${gh.address().port}` };
+}
+export const publish = (sb, env, args) => new Promise((ok) => { const c = spawn(process.execPath, ["--no-warnings", path.join(ROOT, "scripts/publish.mjs"), ...args], { env, cwd: sb.base }); let out = "", err = ""; c.stdout.on("data", (b) => (out += b)); c.stderr.on("data", (b) => (err += b)); c.on("close", (code) => ok({ code, out, err })); });
+export const published = (sb, gh, extra = {}) => { const dir = sb.at("ai-recap-2025"); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, "recap.json"), JSON.stringify(makePerson(3))); return { dir, env: { ...sb.env, RECAP_TOKEN: "test-token", RECAP_API: gh.url, RECAP_GH: path.join(sb.base, "no-gh"), RECAP_BROWSER: path.join(sb.base, "no-browser"), ...extra } }; };

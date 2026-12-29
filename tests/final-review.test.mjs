@@ -43,8 +43,9 @@ describe("D1: model names of 'Other' never leave build.mjs", () => {
     fs.mkdirSync(sb.at("out")); fs.writeFileSync(sb.at("out", "answers.json"), JSON.stringify({ skipped: ["Cursor"] }));
     const { r, json, html } = recap(sb, 2026);
     assert.equal(r.status, 0, r.stderr);
-    // The month keeps all its tokens, under the word Other when no named platform ran then.
-    assert.deepEqual(json.mon.map(([m, n, v]) => [m, n, v]), [[5, "Opus 4.5", 9e6 + 1e5 + 1100], [6, "Other", 8e6 + 1e5], [7, "Opus 4.5", 1100]]);
+    // The month keeps all its tokens, under the word Other when hidden models used more than the shown one. A hidden model above Opus leaves no model to rank.
+    assert.deepEqual(json.mon.map(([m, n, v]) => [m, n, v]), [[5, "Other", 9e6 + 1e5 + 1100], [6, "Other", 8e6 + 1e5], [7, "Opus 4.5", 1100]]);
+    assert.deepEqual(json.mod, []); assert.equal(json.nm, 2);
     const site = "https://someone.github.io/my-ai-recap/", idx = sb.at("out", "index.html");
     const p = node(sb, path.join(ROOT, "scripts", "render.mjs"), ["--data", sb.at("out", "recap.json"), "--site", site, "--site-out", idx]);
     assert.equal(p.status, 0, p.stderr);
@@ -57,7 +58,7 @@ describe("D1: model names of 'Other' never leave build.mjs", () => {
     const pub = await new Promise((ok) => { const c = publish(env, ["--dir", sb.at("out")]); let out = ""; c.stdout.on("data", (b) => (out += b)); c.on("close", (code) => ok({ code, out })); });
     assert.equal(pub.code, 0);
     const shown = JSON.parse(pub.out.slice(0, pub.out.lastIndexOf("}") + 1));
-    assert.deepEqual(shown.becomesPublic.monthlyModels, ["Opus 4.5", "Other", "Opus 4.5"]);
+    assert.deepEqual(shown.becomesPublic.monthlyModels, ["Other", "Other", "Opus 4.5"]);
     assert.deepEqual(shown.becomesPublic.notCounted, ["Cursor"]);
     for (const bad of SECRETS) assert.ok(!pub.out.includes(bad), `preview holds ${bad}`);
   });
@@ -112,16 +113,19 @@ describe("D3, D4: years the cards could not draw", () => {
   });
 
   for (const [name, make, plat] of [
-    ["Kiro", (sb) => sb.jsonl(".kiro/sessions/s1/messages.jsonl", [{ id: "k1", timestamp: "2026-04-01T10:00:00Z", payload: { key: "contextUsage", value: { usagePercentage: 12 } } }, { id: "k2", timestamp: "2026-04-02T10:00:00Z", payload: { key: "contextUsage", value: { usagePercentage: 30 } } }]), "Kiro"],
-    ["ollama", (sb) => piLog(sb, [["2026-04-01T10:00:00Z", "ollama", "qwen2.5-coder:32b", 5000, 300], ["2026-04-03T22:00:00Z", "ollama", "qwen2.5-coder:32b", 7000, 100]]), "Other"],
-  ]) test(`a ${name}-only home finishes, names its top model after the platform, draws and links`, async (t) => {
+    ["Kiro", (sb) => sb.jsonl(".kiro/sessions/s1/messages.jsonl", [{ id: "k1", timestamp: "2026-04-01T10:00:00Z", payload: { key: "contextUsage", value: { usagePercentage: 12 } } }, { id: "k2", timestamp: "2026-04-02T10:00:00Z", payload: { key: "contextUsage", value: { usagePercentage: 30 } } }]), null],
+    // A local model of a public family keeps that family's name. A private one, and Kiro's estimate, name no model: no model card, months read Other, no crown.
+    ["ollama", (sb) => piLog(sb, [["2026-04-01T10:00:00Z", "ollama", "qwen2.5-coder:32b", 5000, 300], ["2026-04-03T22:00:00Z", "ollama", "qwen2.5-coder:32b", 7000, 100]]), "Qwen2.5 Coder 32B"],
+    ["private ollama", (sb) => piLog(sb, [["2026-04-01T10:00:00Z", "ollama", "acme-finance:32b", 5000, 300], ["2026-04-03T22:00:00Z", "ollama", "acme-finance:32b", 7000, 100]]), null],
+  ]) test(`a ${name}-only home finishes, names its top model only when it may, draws and links`, async (t) => {
     const sb = sandbox(); t.after(() => sb.cleanup());
     make(sb);
     const { r, json } = recap(sb, 2026);
     assert.equal(r.status, 0, r.stderr);
-    assert.equal(json.mod.length, 1);
-    assert.equal(json.mod[0][0], plat);
-    assert.ok(json.mon.every(([, n]) => n === plat));
+    assert.deepEqual(json.mod.map(([n]) => n), plat ? [plat] : []);
+    assert.ok(json.mon.every(([, n]) => n === (plat ?? "Other")));
+    const c = loadCards("en");
+    assert.equal(!!c.CARDS.model(json, c.STR.en), !!plat); assert.equal(!!c.CARDS.throne({ ...json, mon: [1, 2, 3].map((m) => [m, plat ?? "Other", 1e6]) }, c.STR.en), !!plat);
     await drawsAndLinks(json);
   });
 });
@@ -162,7 +166,7 @@ describe("D6: odd Cursor CSV files", () => {
     const a = node(sb, "recap.mjs", ["--year", "2026", "--no-browser", "--dir", sb.at("out"), "--cursor-csv", bad]);
     assert.notEqual(a.status, 0);
     assert.doesNotMatch(a.stderr, /TypeError/);
-    assert.ok(!fs.readdirSync(sb.at("out")).some((f) => f.endsWith(".csv")));
+    assert.ok(!fs.existsSync(sb.at("out")) || !fs.readdirSync(sb.at("out")).some((f) => f.endsWith(".csv"))); // a folder this run made goes with it
     const b = node(sb, "recap.mjs", ["--year", "2026", "--no-browser", "--dir", sb.at("out"), "--cursor-csv", good]);
     assert.equal(b.status, 0, b.stderr);
     const c = node(sb, "recap.mjs", ["--year", "2026", "--no-browser", "--dir", sb.at("out")]);

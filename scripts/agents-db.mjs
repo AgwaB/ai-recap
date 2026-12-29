@@ -79,13 +79,15 @@ function query(file, fn) {
   return [];
 }
 function dbApi(db) {
+  const held = [];
   const cols = (table) => { try { return new Set(db.prepare(`PRAGMA table_info("${table}")`).all().map((c) => c.name)); } catch { return new Set(); } };
   return {
     cols,
     has: (table, ...need) => { const c = cols(table); return c.size > 0 && need.every((n) => c.has(n)); },
     // One bad row must not stop the rest: iterate() and handle each row on its own.
     exec(sql) { try { db.exec(sql); return true; } catch { return false; } },
-    each(sql, fn) { let it; try { it = db.prepare(sql).iterate(); } catch { return; } for (;;) { let step; try { step = it.next(); } catch { return; } if (step.done) return; try { fn(step.value); } catch {} } },
+    // The statement is held until the last row: Node 22 may otherwise collect it halfway, and the remaining rows would be lost without a word.
+    each(sql, fn) { let it; try { const st = db.prepare(sql); held.push(st); it = st.iterate(); } catch { return; } try { for (;;) { let step; try { step = it.next(); } catch { return; } if (step.done) return; try { fn(step.value); } catch {} } } finally { held.pop(); } },
   };
 }
 
